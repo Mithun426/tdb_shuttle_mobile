@@ -93,7 +93,7 @@ void main() {
       ),
       expect: () => [
         BookingsLoaded(
-          [confirmedBooking],
+          [cancelledBooking],
           cancellingBookingId: 'BK-1001',
         ),
         BookingsLoaded([cancelledBooking]),
@@ -120,7 +120,7 @@ void main() {
       ),
       expect: () => [
         BookingsLoaded(
-          [confirmedBooking],
+          [cancelledBooking],
           cancellingBookingId: 'BK-1001',
         ),
         BookingsLoaded(
