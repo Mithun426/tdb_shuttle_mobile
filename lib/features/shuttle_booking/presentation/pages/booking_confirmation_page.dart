@@ -31,8 +31,8 @@ class BookingConfirmationPage extends StatelessWidget {
                     const Text('Booking details not found.'),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: () => context.goNamed(AppRoutes.routesName),
-                      child: const Text('Back to Schedules'),
+                      onPressed: () => context.goNamed(AppRoutes.tripListName),
+                      child: const Text('Back to Trips'),
                     ),
                   ],
                 ),
@@ -73,7 +73,7 @@ class BookingConfirmationPage extends StatelessWidget {
                           ),
                           _DetailRow(
                             'Total Paid',
-                            '\$${currentBooking.totalPrice.toStringAsFixed(2)}',
+                            '₹${currentBooking.totalPrice.toStringAsFixed(0)}',
                           ),
                         ],
                       ),
@@ -86,8 +86,8 @@ class BookingConfirmationPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
-                    onPressed: () => context.goNamed(AppRoutes.routesName),
-                    child: const Text('Back to Schedules'),
+                    onPressed: () => context.pop(),
+                    child: const Text('Back to Trips'),
                   ),
                 ],
               ),

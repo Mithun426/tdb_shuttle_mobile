@@ -6,14 +6,14 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/rea
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/shuttle_remote_data_source.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/repositories/shuttle_booking_repository_impl.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/repositories/shuttle_booking_repository.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/book_seats.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/cancel_booking.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/create_booking.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_bookings.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_seats_for_route.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_shuttle_routes.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_trips.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/booking_form/booking_form_bloc.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/bookings/bookings_bloc.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/routes/routes_bloc.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/seat_selection/seat_selection_bloc.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -44,19 +44,19 @@ Future<void> initDependencies({
 
   // Use Cases
   sl.registerLazySingleton(() => GetShuttleRoutes(sl()));
-  sl.registerLazySingleton(() => GetSeatsForRoute(sl()));
-  sl.registerLazySingleton(() => BookSeats(sl()));
+  sl.registerLazySingleton(() => GetTrips(sl()));
+  sl.registerLazySingleton(() => CreateBooking(sl()));
   sl.registerLazySingleton(() => GetBookings(sl()));
   sl.registerLazySingleton(() => CancelBooking(sl()));
 
-  // BLoCs (factories so each screen gets a fresh instance)
-  sl.registerFactory(() => RoutesBloc(getShuttleRoutes: sl()));
+  // BLoCs
   sl.registerFactory(
-    () => SeatSelectionBloc(
-      getSeatsForRoute: sl(),
-      bookSeats: sl(),
+    () => TripListBloc(
+      getShuttleRoutes: sl(),
+      getTrips: sl(),
     ),
   );
+  sl.registerFactory(() => BookingFormBloc(createBooking: sl()));
   sl.registerFactory(
     () => BookingsBloc(
       getBookings: sl(),

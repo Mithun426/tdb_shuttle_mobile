@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tdb_shuttle_mobile/core/router/app_routes.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/shuttle_route.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/trip.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/booking_confirmation_page.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/booking_form_page.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/my_bookings_page.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/routes_page.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/seat_selection_page.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/trip_list_page.dart';
 
 class AppRouter {
   AppRouter._();
 
   static GoRouter createRouter({
-    String initialLocation = AppRoutes.routesPath,
+    String initialLocation = AppRoutes.tripListPath,
     GlobalKey<NavigatorState>? navigatorKey,
   }) {
     return GoRouter(
@@ -32,8 +32,8 @@ class AppRouter {
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: () => context.goNamed(AppRoutes.routesName),
-                  child: const Text('Back to Schedules'),
+                  onPressed: () => context.goNamed(AppRoutes.tripListName),
+                  child: const Text('Back to Trips'),
                 ),
               ],
             ),
@@ -42,19 +42,17 @@ class AppRouter {
       ),
       routes: [
         GoRoute(
-          name: AppRoutes.routesName,
-          path: AppRoutes.routesPath,
-          builder: (context, state) => const RoutesPage(),
+          name: AppRoutes.tripListName,
+          path: AppRoutes.tripListPath,
+          builder: (context, state) => const TripListPage(),
         ),
         GoRoute(
-          name: AppRoutes.seatSelectionName,
-          path: AppRoutes.seatSelectionPath,
+          name: AppRoutes.bookingFormName,
+          path: AppRoutes.bookingFormPath,
           builder: (context, state) {
-            final routeId = state.pathParameters['routeId'] ?? '';
-            final route = state.extra is ShuttleRoute
-                ? state.extra! as ShuttleRoute
-                : null;
-            return SeatSelectionPage(routeId: routeId, route: route);
+            final tripId = state.pathParameters['tripId'] ?? '';
+            final trip = state.extra is Trip ? state.extra! as Trip : null;
+            return BookingFormPage(tripId: tripId, trip: trip);
           },
         ),
         GoRoute(
@@ -69,7 +67,12 @@ class AppRouter {
         GoRoute(
           name: AppRoutes.myBookingsName,
           path: AppRoutes.myBookingsPath,
-          builder: (context, state) => const MyBookingsPage(),
+          builder: (context, state) {
+            final initialPhone = state.extra is String
+                ? state.extra! as String
+                : state.uri.queryParameters['phone'];
+            return MyBookingsPage(initialPhone: initialPhone);
+          },
         ),
       ],
     );
