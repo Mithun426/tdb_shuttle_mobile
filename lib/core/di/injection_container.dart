@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tdb_shuttle_mobile/api/mock_shuttle_api.dart';
 import 'package:tdb_shuttle_mobile/core/config/app_config.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/mock_shuttle_api_data_source.dart';
@@ -25,6 +26,8 @@ Future<void> initDependencies({
 }) async {
   // Config
   sl.registerLazySingleton<AppConfig>(() => config);
+  final preferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => preferences);
 
   // Data Sources (Mock vs Real API switch)
   sl.registerLazySingleton<ShuttleRemoteDataSource>(() {
@@ -59,6 +62,7 @@ Future<void> initDependencies({
     () => TripListBloc(
       getShuttleRoutes: sl(),
       getTrips: sl(),
+      preferences: sl(),
     ),
   );
   sl.registerFactory(() => BookingFormBloc(createBooking: sl()));

@@ -17,14 +17,11 @@ void main() {
   final sampleRoutes = [
     ShuttleRoute(
       id: 'route-1',
-      busNumber: 'SH-101',
+      name: 'Central Station - Tech Park',
       origin: 'Central Station',
       destination: 'Tech Park',
-      departureTime: DateTime(2026, 12, 23, 8, 30),
-      arrivalTime: DateTime(2026, 12, 23, 9, 15),
       pricePerSeat: 5.5,
-      totalSeats: 20,
-      availableSeats: 16,
+      estimatedDurationMinutes: 45,
     ),
   ];
 

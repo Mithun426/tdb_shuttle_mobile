@@ -1,6 +1,7 @@
 import 'package:tdb_shuttle_mobile/core/error/exceptions.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/shuttle_remote_data_source.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/booking_model.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/seat_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/shuttle_route_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/trip_model.dart';
 
@@ -48,6 +49,20 @@ class RealShuttleApiDataSource implements ShuttleRemoteDataSource {
   @override
   Future<BookingModel> cancelBooking(String bookingId) {
     // TODO: DELETE $baseUrl/bookings/$bookingId
+    throw const ServerException('RealShuttleApiDataSource is not configured.');
+  }
+
+  @override
+  Future<List<SeatModel>> getSeatsForRoute(String routeId) {
+    throw const ServerException('RealShuttleApiDataSource is not configured.');
+  }
+
+  @override
+  Future<BookingModel> bookSeats({
+    required String routeId,
+    required List<String> seatNumbers,
+    required String passengerName,
+  }) {
     throw const ServerException('RealShuttleApiDataSource is not configured.');
   }
 }

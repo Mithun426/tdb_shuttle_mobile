@@ -32,3 +32,7 @@ final class SelectDate extends TripListEvent {
 final class RefreshTrips extends TripListEvent {
   const RefreshTrips();
 }
+
+final class RestorePreviousSelection extends TripListEvent {
+  const RestorePreviousSelection();
+}
