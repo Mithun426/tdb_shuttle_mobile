@@ -40,6 +40,9 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
     } on MockNetworkException catch (e) {
       throw ServerException(e.message);
     } on MockApiBusinessException catch (e) {
+      if (e.message.contains('already departed')) {
+        throw SeatUnavailableException(e.message);
+      }
       throw NotFoundException(e.message);
     }
   }
@@ -74,6 +77,9 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
     } on MockNetworkException catch (e) {
       throw ServerException(e.message);
     } on MockApiBusinessException catch (e) {
+      if (e.message.contains('already departed')) {
+        throw SeatUnavailableException(e.message);
+      }
       throw NotFoundException(e.message);
     }
   }
@@ -129,6 +135,9 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
     } on MockNetworkException catch (e) {
       throw ServerException(e.message);
     } on MockApiBusinessException catch (e) {
+      if (e.message.contains('already departed')) {
+        throw SeatUnavailableException(e.message);
+      }
       throw NotFoundException(e.message);
     }
   }

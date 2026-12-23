@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tdb_shuttle_mobile/core/di/injection_container.dart';
 import 'package:tdb_shuttle_mobile/core/router/app_routes.dart';
+import 'package:tdb_shuttle_mobile/core/utils/india_time.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/bookings/bookings_bloc.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/bookings/bookings_event.dart';
@@ -178,6 +179,10 @@ class _MyBookingsViewState extends State<_MyBookingsView> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
+                                        '${IndiaTime.formatDate(booking.departureTime)} • ${IndiaTime.formatTime(booking.departureTime)}',
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
                                         'Passenger: ${booking.passengerName} • Seats: ${booking.seatNumbers.join(', ')}',
                                         style: Theme.of(context)
                                             .textTheme
@@ -193,7 +198,20 @@ class _MyBookingsViewState extends State<_MyBookingsView> {
                                               fontWeight: FontWeight.w600,
                                             ),
                                       ),
-                                      if (!isCancelled) ...[
+                                      if (booking.status !=
+                                              BookingStatus.cancelled &&
+                                          IndiaTime.hasDeparted(
+                                              booking.departureTime)) ...[
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'This trip has already departed and cannot be cancelled.',
+                                          style: TextStyle(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .error,
+                                          ),
+                                        ),
+                                      ] else if (!isCancelled) ...[
                                         const SizedBox(height: 12),
                                         OutlinedButton(
                                           onPressed: cancellingBookingId != null

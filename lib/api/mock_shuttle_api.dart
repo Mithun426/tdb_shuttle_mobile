@@ -337,6 +337,11 @@ class MockShuttleApi {
     if (booking.status == ApiBookingStatus.cancelled) {
       return booking;
     }
+    if (booking.departureTime.isBefore(_nowProvider())) {
+      throw const MockApiBusinessException(
+        'This trip has already departed and cannot be cancelled.',
+      );
+    }
 
     final tripIndex = _trips.indexWhere((t) => t.id == booking.tripId);
     if (tripIndex != -1) {
