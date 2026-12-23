@@ -15,12 +15,11 @@ class MockShuttleApi {
     this.postCommitFailureRate = 0.0,
     Random? random,
     DateTime Function()? nowProvider,
-  })  : assert(failureRate >= 0.0 && failureRate <= 1.0),
-  assert(postCommitFailureRate >= 0.0 &&
-      postCommitFailureRate <= 1.0),
-        assert(minDelayMs >= 0 && maxDelayMs >= minDelayMs),
-        _random = random ?? Random(),
-        _nowProvider = nowProvider ?? DateTime.now {
+  }) : assert(failureRate >= 0.0 && failureRate <= 1.0),
+       assert(postCommitFailureRate >= 0.0 && postCommitFailureRate <= 1.0),
+       assert(minDelayMs >= 0 && maxDelayMs >= minDelayMs),
+       _random = random ?? Random(),
+       _nowProvider = nowProvider ?? DateTime.now {
     _seedData();
   }
 
@@ -38,11 +37,26 @@ class MockShuttleApi {
   int _bookingSequence = 1000;
 
   static const List<String> _allSeatLabels = [
-    '1A', '1B', '1C', '1D',
-    '2A', '2B', '2C', '2D',
-    '3A', '3B', '3C', '3D',
-    '4A', '4B', '4C', '4D',
-    '5A', '5B', '5C', '5D',
+    '1A',
+    '1B',
+    '1C',
+    '1D',
+    '2A',
+    '2B',
+    '2C',
+    '2D',
+    '3A',
+    '3B',
+    '3C',
+    '3D',
+    '4A',
+    '4B',
+    '4C',
+    '4D',
+    '5A',
+    '5B',
+    '5C',
+    '5D',
   ];
 
   static String _normalizePhone(String phone) =>
@@ -105,7 +119,8 @@ class MockShuttleApi {
 
         // 1) Early trip: on day 0, guaranteed to have already departed today.
         final twoHoursAgo = now.subtract(const Duration(hours: 2));
-        final sameDayDeparted = twoHoursAgo.year == now.year &&
+        final sameDayDeparted =
+            twoHoursAgo.year == now.year &&
             twoHoursAgo.month == now.month &&
             twoHoursAgo.day == now.day;
         final morningDeparture = dayOffset == 0
@@ -158,9 +173,16 @@ class MockShuttleApi {
             totalSeats: totalSeats,
             availableSeats: 10,
             bookedSeatNumbers: const {
-              '1A', '1B', '1C', '1D',
-              '2A', '2B', '2C', '2D',
-              '3A', '3B',
+              '1A',
+              '1B',
+              '1C',
+              '1D',
+              '2A',
+              '2B',
+              '2C',
+              '2D',
+              '3A',
+              '3B',
             },
           ),
         );
@@ -188,8 +210,7 @@ class MockShuttleApi {
           t.departureTime.year == date.year &&
           t.departureTime.month == date.month &&
           t.departureTime.day == date.day;
-    }).toList()
-      ..sort((a, b) => a.departureTime.compareTo(b.departureTime));
+    }).toList()..sort((a, b) => a.departureTime.compareTo(b.departureTime));
 
     return List<ApiTrip>.unmodifiable(matching);
   }
@@ -242,8 +263,9 @@ class MockShuttleApi {
 
     final List<String> assignedSeats;
     if (request.seatNumbers != null && request.seatNumbers!.isNotEmpty) {
-      final normalizedSeats =
-          request.seatNumbers!.map((s) => s.trim().toUpperCase()).toList();
+      final normalizedSeats = request.seatNumbers!
+          .map((s) => s.trim().toUpperCase())
+          .toList();
       if (normalizedSeats.length != request.numberOfSeats) {
         throw const MockApiBusinessException(
           'seatNumbers length must match numberOfSeats.',
@@ -272,8 +294,10 @@ class MockShuttleApi {
 
     final updatedBooked = Set<String>.from(trip.bookedSeatNumbers)
       ..addAll(assignedSeats);
-    final updatedAvailable =
-        (trip.availableSeats - assignedSeats.length).clamp(0, trip.totalSeats);
+    final updatedAvailable = (trip.availableSeats - assignedSeats.length).clamp(
+      0,
+      trip.totalSeats,
+    );
     _trips[tripIndex] = trip.copyWith(
       availableSeats: updatedAvailable,
       bookedSeatNumbers: Set<String>.unmodifiable(updatedBooked),
@@ -349,8 +373,10 @@ class MockShuttleApi {
       final updatedBooked = Set<String>.from(trip.bookedSeatNumbers)
         ..removeAll(booking.seatNumbers);
       final updatedAvailable =
-          (trip.availableSeats + booking.seatNumbers.length)
-              .clamp(0, trip.totalSeats);
+          (trip.availableSeats + booking.seatNumbers.length).clamp(
+            0,
+            trip.totalSeats,
+          );
       _trips[tripIndex] = trip.copyWith(
         availableSeats: updatedAvailable,
         bookedSeatNumbers: Set<String>.unmodifiable(updatedBooked),

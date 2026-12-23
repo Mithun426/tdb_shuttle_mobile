@@ -82,9 +82,9 @@ class _MyBookingsViewState extends State<_MyBookingsView> {
                 ),
                 const SizedBox(width: 8),
                 FilledButton(
-                  onPressed: () => context
-                      .read<BookingsBloc>()
-                      .add(LoadBookings(_phoneController.text.trim())),
+                  onPressed: () => context.read<BookingsBloc>().add(
+                    LoadBookings(_phoneController.text.trim()),
+                  ),
                   child: const Text('Search'),
                 ),
               ],
@@ -96,40 +96,35 @@ class _MyBookingsViewState extends State<_MyBookingsView> {
                 if (state is BookingsLoaded && state.actionError != null) {
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(content: Text(state.actionError!)),
-                    );
+                    ..showSnackBar(SnackBar(content: Text(state.actionError!)));
                 }
               },
               builder: (context, state) {
                 return switch (state) {
                   BookingsInitial() || BookingsLoading() => const Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: CircularProgressIndicator(),
+                  ),
                   BookingsError(:final message) => Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.cloud_off_outlined, size: 48),
-                            const SizedBox(height: 12),
-                            Text(message, textAlign: TextAlign.center),
-                            const SizedBox(height: 16),
-                            FilledButton(
-                              onPressed: () => context.read<BookingsBloc>().add(
-                                    LoadBookings(_phoneController.text.trim()),
-                                  ),
-                              child: const Text('Retry'),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.cloud_off_outlined, size: 48),
+                          const SizedBox(height: 12),
+                          Text(message, textAlign: TextAlign.center),
+                          const SizedBox(height: 16),
+                          FilledButton(
+                            onPressed: () => context.read<BookingsBloc>().add(
+                              LoadBookings(_phoneController.text.trim()),
                             ),
-                          ],
-                        ),
+                            child: const Text('Retry'),
+                          ),
+                        ],
                       ),
                     ),
-                  BookingsLoaded(
-                    :final bookings,
-                    :final cancellingBookingId,
-                  ) =>
+                  ),
+                  BookingsLoaded(:final bookings, :final cancellingBookingId) =>
                     bookings.isEmpty
                         ? const Center(child: Text('You have no bookings yet.'))
                         : ListView.builder(
@@ -201,7 +196,8 @@ class _MyBookingsViewState extends State<_MyBookingsView> {
                                       if (booking.status !=
                                               BookingStatus.cancelled &&
                                           IndiaTime.hasDeparted(
-                                              booking.departureTime)) ...[
+                                            booking.departureTime,
+                                          )) ...[
                                         const SizedBox(height: 8),
                                         Text(
                                           'This trip has already departed and cannot be cancelled.',
@@ -217,23 +213,23 @@ class _MyBookingsViewState extends State<_MyBookingsView> {
                                           onPressed: cancellingBookingId != null
                                               ? null
                                               : () => context
-                                                  .read<BookingsBloc>()
-                                                  .add(
-                                                    CancelBookingRequested(
-                                                      bookingId: booking.id,
-                                                      phone: _phoneController
-                                                          .text
-                                                          .trim(),
+                                                    .read<BookingsBloc>()
+                                                    .add(
+                                                      CancelBookingRequested(
+                                                        bookingId: booking.id,
+                                                        phone: _phoneController
+                                                            .text
+                                                            .trim(),
+                                                      ),
                                                     ),
-                                                  ),
                                           child: isCancelling
                                               ? const SizedBox(
                                                   height: 18,
                                                   width: 18,
                                                   child:
                                                       CircularProgressIndicator(
-                                                    strokeWidth: 2,
-                                                  ),
+                                                        strokeWidth: 2,
+                                                      ),
                                                 )
                                               : const Text('Cancel Booking'),
                                         ),

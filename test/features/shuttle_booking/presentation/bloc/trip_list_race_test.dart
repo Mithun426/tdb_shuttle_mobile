@@ -13,6 +13,7 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/tr
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_state.dart';
 
 class MockGetShuttleRoutes extends Mock implements GetShuttleRoutes {}
+
 class MockGetTrips extends Mock implements GetTrips {}
 
 void main() {
@@ -52,19 +53,21 @@ void main() {
     when(() => trips(any())).thenAnswer((invocation) {
       final params = invocation.positionalArguments.first as GetTripsParams;
       if (params.routeId == 'route-a') return slowResponse.future;
-      return Future.value(Success([
-        Trip(
-          id: 'trip-b',
-          routeId: 'route-b',
-          routeName: 'B',
-          busNumber: 'BUS-B',
-          departureTime: DateTime(2026, 12, 27, 18),
-          arrivalTime: DateTime(2026, 12, 27, 19),
-          pricePerSeat: 60,
-          totalSeats: 20,
-          availableSeats: 10,
-        ),
-      ]));
+      return Future.value(
+        Success([
+          Trip(
+            id: 'trip-b',
+            routeId: 'route-b',
+            routeName: 'B',
+            busNumber: 'BUS-B',
+            departureTime: DateTime(2026, 12, 27, 18),
+            arrivalTime: DateTime(2026, 12, 27, 19),
+            pricePerSeat: 60,
+            totalSeats: 20,
+            availableSeats: 10,
+          ),
+        ]),
+      );
     });
 
     final bloc = TripListBloc(
@@ -85,19 +88,21 @@ void main() {
           state.selectedRouteId == 'route-b',
     );
 
-    slowResponse.complete(Success([
-      Trip(
-        id: 'trip-a',
-        routeId: 'route-a',
-        routeName: 'A',
-        busNumber: 'BUS-A',
-        departureTime: DateTime(2026, 12, 27, 18),
-        arrivalTime: DateTime(2026, 12, 27, 19),
-        pricePerSeat: 60,
-        totalSeats: 20,
-        availableSeats: 10,
-      ),
-    ]));
+    slowResponse.complete(
+      Success([
+        Trip(
+          id: 'trip-a',
+          routeId: 'route-a',
+          routeName: 'A',
+          busNumber: 'BUS-A',
+          departureTime: DateTime(2026, 12, 27, 18),
+          arrivalTime: DateTime(2026, 12, 27, 19),
+          pricePerSeat: 60,
+          totalSeats: 20,
+          availableSeats: 10,
+        ),
+      ]),
+    );
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
     expect(bloc.state.selectedRouteId, 'route-b');

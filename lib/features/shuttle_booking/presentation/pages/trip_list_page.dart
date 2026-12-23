@@ -11,6 +11,9 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/tr
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_event.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:intl/intl.dart';
+import 'package:tdb_shuttle_mobile/l10n/app_localizations.dart';
+import 'package:tdb_shuttle_mobile/main.dart';
 
 class TripListPage extends StatelessWidget {
   const TripListPage({super.key, this.initialRouteId, this.initialDate});
@@ -36,13 +39,16 @@ class TripListPage extends StatelessWidget {
 class _TripListView extends StatelessWidget {
   const _TripListView();
 
-  String _formatDateLabel(DateTime date, DateTime today) {
+  String _formatDateLabel(
+    DateTime date,
+    DateTime today,
+    AppLocalizations l10n,
+  ) {
     final normalizedToday = DateTime(today.year, today.month, today.day);
     final diff = date.difference(normalizedToday).inDays;
-    if (diff == 0) return 'Today';
-    if (diff == 1) return 'Tomorrow';
-    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    return '${weekdays[date.weekday - 1]} ${date.day}/${date.month}';
+    if (diff == 0) return l10n.today;
+    if (diff == 1) return l10n.tomorrow;
+    return DateFormat.MMMEd(l10n.localeName).format(date);
   }
 
   String _formatTime(DateTime time) {
@@ -53,6 +59,8 @@ class _TripListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final localeScope = LocaleScope.of(context);
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final dates = List.generate(7, (i) => today.add(Duration(days: i)));
@@ -70,8 +78,24 @@ class _TripListView extends StatelessWidget {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Shuttle Trips'),
+          title: Text(l10n.shuttleTrips),
           actions: [
+            Semantics(
+              label: l10n.language,
+              button: true,
+              child: PopupMenuButton<String>(
+                tooltip: l10n.language,
+                onSelected: (code) => localeScope.setLocale(Locale(code)),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'en', child: Text(l10n.english)),
+                  PopupMenuItem(value: 'ml', child: Text(l10n.malayalam)),
+                ],
+                child: const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Icon(Icons.language),
+                ),
+              ),
+            ),
             IconButton(
               tooltip: 'My Bookings',
               icon: const Icon(Icons.confirmation_number_outlined),
@@ -106,9 +130,9 @@ class _TripListView extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   child: DropdownButtonFormField<String>(
                     initialValue: state.selectedRouteId,
-                    decoration: const InputDecoration(
-                      labelText: 'Route',
-                      prefixIcon: Icon(Icons.route_outlined),
+                    decoration: InputDecoration(
+                      labelText: l10n.route,
+                      prefixIcon: const Icon(Icons.route_outlined),
                     ),
                     items: state.routes
                         .map(
@@ -129,23 +153,33 @@ class _TripListView extends StatelessWidget {
                 ),
                 // Date selector
                 SizedBox(
-                  height: 48,
+                  height: 64,
                   child: ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
                     itemCount: dates.length,
-                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 8),
                     itemBuilder: (context, index) {
                       final date = dates[index];
                       final isSelected =
                           state.selectedDate.year == date.year &&
                           state.selectedDate.month == date.month &&
                           state.selectedDate.day == date.day;
-                      return ChoiceChip(
-                        label: Text(_formatDateLabel(date, today)),
+                      return Semantics(
+                        label: _formatDateLabel(date, today, l10n),
+                        button: true,
                         selected: isSelected,
-                        onSelected: (_) =>
-                            context.read<TripListBloc>().add(SelectDate(date)),
+                        child: SizedBox(
+                          height: 56,
+                          child: ChoiceChip(
+                            label: Text(_formatDateLabel(date, today, l10n)),
+                            selected: isSelected,
+                            onSelected: (_) => context.read<TripListBloc>().add(
+                              SelectDate(date),
+                            ),
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -258,58 +292,71 @@ class _TripCard extends StatelessWidget {
       badgeTextColor = colorScheme.onPrimaryContainer;
     }
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: bookable ? onTap : null,
-        child: Opacity(
-          opacity: bookable ? 1.0 : 0.6,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${timeFormatter(trip.departureTime)} → ${timeFormatter(trip.arrivalTime)}',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${trip.busNumber} • ${trip.routeName}',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: badgeColor,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          statusText,
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: badgeTextColor,
-                            fontWeight: FontWeight.w600,
+    return Semantics(
+      button: bookable,
+      enabled: bookable,
+      label:
+          '${trip.routeName}, ${timeFormatter(trip.departureTime)}, ${departed
+              ? 'departed'
+              : full
+              ? 'full'
+              : '${trip.availableSeats} seats remaining'}',
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: bookable ? onTap : null,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Opacity(
+              opacity: bookable ? 1.0 : 0.6,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${timeFormatter(trip.departureTime)} → ${timeFormatter(trip.arrivalTime)}',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${trip.busNumber} • ${trip.routeName}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badgeColor,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              statusText,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: badgeTextColor,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    if (bookable)
+                      Icon(Icons.chevron_right, color: colorScheme.primary),
+                  ],
                 ),
-                if (bookable)
-                  Icon(Icons.chevron_right, color: colorScheme.primary),
-              ],
+              ),
             ),
           ),
         ),

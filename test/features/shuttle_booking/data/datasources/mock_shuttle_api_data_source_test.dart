@@ -10,11 +10,7 @@ void main() {
 
   setUp(() {
     dataSource = MockShuttleApiDataSource(
-      api: MockShuttleApi(
-        failureRate: 0.0,
-        minDelayMs: 0,
-        maxDelayMs: 0,
-      ),
+      api: MockShuttleApi(failureRate: 0.0, minDelayMs: 0, maxDelayMs: 0),
     );
   });
 
@@ -26,55 +22,61 @@ void main() {
     });
 
     test('books available seats and prevents double booking', () async {
-      final initialSeats =
-          await dataSource.getSeatsForRoute('route-nilakkal-pamba');
-      final seat2A = initialSeats.firstWhere((s) => s.seatNumber == '2A');
-      expect(seat2A.status, SeatStatus.available);
+      final initialSeats = await dataSource.getSeatsForRoute(
+        'route-nilakkal-pamba',
+      );
+      final seat3C = initialSeats.firstWhere((s) => s.seatNumber == '3C');
+      expect(seat3C.status, SeatStatus.available);
 
       final booking = await dataSource.bookSeats(
         routeId: 'route-nilakkal-pamba',
-        seatNumbers: ['2A', '2B'],
+        seatNumbers: ['3C', '3D'],
         passengerName: 'Alex Rivera',
       );
 
       expect(booking.status, BookingStatus.confirmed);
-      expect(booking.seatNumbers, ['2A', '2B']);
+      expect(booking.seatNumbers, ['3C', '3D']);
       expect(booking.totalPrice, 120.0);
 
-      final updatedSeats =
-          await dataSource.getSeatsForRoute('route-nilakkal-pamba');
+      final updatedSeats = await dataSource.getSeatsForRoute(
+        'route-nilakkal-pamba',
+      );
       expect(
-        updatedSeats.firstWhere((s) => s.seatNumber == '2A').status,
+        updatedSeats.firstWhere((s) => s.seatNumber == '3C').status,
         SeatStatus.booked,
       );
 
       expect(
         () => dataSource.bookSeats(
           routeId: 'route-nilakkal-pamba',
-          seatNumbers: ['2A'],
+          seatNumbers: ['3C'],
           passengerName: 'Sam Lee',
         ),
         throwsA(isA<SeatUnavailableException>()),
       );
     });
 
-    test('cancelling a booking frees seats and marks booking cancelled', () async {
-      await dataSource.getSeatsForRoute('route-nilakkal-pamba');
-      final booking = await dataSource.bookSeats(
-        routeId: 'route-nilakkal-pamba',
-        seatNumbers: ['2C'],
-        passengerName: 'Alex Rivera',
-      );
+    test(
+      'cancelling a booking frees seats and marks booking cancelled',
+      () async {
+        await dataSource.getSeatsForRoute('route-nilakkal-pamba');
+        final booking = await dataSource.bookSeats(
+          routeId: 'route-nilakkal-pamba',
+          seatNumbers: ['3C'],
+          passengerName: 'Alex Rivera',
+        );
 
-      final cancelled = await dataSource.cancelBooking(booking.id);
-      expect(cancelled.status, BookingStatus.cancelled);
+        final cancelled = await dataSource.cancelBooking(booking.id);
+        expect(cancelled.status, BookingStatus.cancelled);
 
-      final seatsAfterCancel =
-          await dataSource.getSeatsForRoute('route-nilakkal-pamba');
-      expect(
-        seatsAfterCancel.firstWhere((s) => s.seatNumber == '2C').status,
-        SeatStatus.available,
-      );
-    });
+        final seatsAfterCancel = await dataSource.getSeatsForRoute(
+          'route-nilakkal-pamba',
+        );
+        expect(
+          seatsAfterCancel.firstWhere((s) => s.seatNumber == '3C').status,
+          SeatStatus.available,
+        );
+      },
+    );
   });
 }

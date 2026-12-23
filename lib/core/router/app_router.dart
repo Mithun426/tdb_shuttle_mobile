@@ -87,8 +87,9 @@ class AppRouter {
           name: AppRoutes.bookingConfirmationName,
           path: AppRoutes.bookingConfirmationPath,
           builder: (context, state) {
-            final booking =
-                state.extra is Booking ? state.extra! as Booking : null;
+            final booking = state.extra is Booking
+                ? state.extra! as Booking
+                : null;
             return BookingConfirmationPage(booking: booking);
           },
         ),
@@ -97,8 +98,9 @@ class AppRouter {
           path: AppRoutes.seatSelectionPath,
           builder: (context, state) {
             final routeId = state.pathParameters['routeId'] ?? '';
-            final route =
-                state.extra is ShuttleRoute ? state.extra! as ShuttleRoute : null;
+            final route = state.extra is ShuttleRoute
+                ? state.extra! as ShuttleRoute
+                : null;
             return SeatSelectionPage(routeId: routeId, route: route);
           },
         ),

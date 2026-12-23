@@ -1,12 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 
-enum BookingFormStatus {
-  initial,
-  submitting,
-  success,
-  failure,
-}
+enum BookingFormStatus { initial, submitting, success, failure }
 
 class BookingFormState extends Equatable {
   const BookingFormState({

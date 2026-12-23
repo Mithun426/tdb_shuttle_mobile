@@ -35,15 +35,9 @@ class SeatGridWidget extends StatelessWidget {
               borderColor: colorScheme.outline,
             ),
             const SizedBox(width: 16),
-            _LegendItem(
-              color: colorScheme.primary,
-              label: 'Selected',
-            ),
+            _LegendItem(color: colorScheme.primary, label: 'Selected'),
             const SizedBox(width: 16),
-            _LegendItem(
-              color: colorScheme.errorContainer,
-              label: 'Booked',
-            ),
+            _LegendItem(color: colorScheme.errorContainer, label: 'Booked'),
           ],
         ),
         const SizedBox(height: 16),
@@ -188,7 +182,9 @@ class _LegendItem extends StatelessWidget {
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(4),
-            border: borderColor != null ? Border.all(color: borderColor!) : null,
+            border: borderColor != null
+                ? Border.all(color: borderColor!)
+                : null,
           ),
         ),
         const SizedBox(width: 6),

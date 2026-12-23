@@ -71,9 +71,8 @@ void main() {
     blocTest<SeatSelectionBloc, SeatSelectionState>(
       'loads seats and toggles only available seats',
       build: () {
-        when(() => mockGetSeatsForRoute('route-1')).thenAnswer(
-          (_) async => const Success(sampleSeats),
-        );
+        when(() => mockGetSeatsForRoute('route-1'))
+            .thenAnswer((_) async => const Success(sampleSeats));
         return SeatSelectionBloc(
           getSeatsForRoute: mockGetSeatsForRoute,
           bookSeats: mockBookSeats,
@@ -103,12 +102,10 @@ void main() {
     blocTest<SeatSelectionBloc, SeatSelectionState>(
       'emits booked state when ConfirmSeatBooking succeeds',
       build: () {
-        when(() => mockGetSeatsForRoute('route-1')).thenAnswer(
-          (_) async => const Success(sampleSeats),
-        );
-        when(() => mockBookSeats(any())).thenAnswer(
-          (_) async => Success(sampleBooking),
-        );
+        when(() => mockGetSeatsForRoute('route-1'))
+            .thenAnswer((_) async => const Success(sampleSeats));
+        when(() => mockBookSeats(any()))
+            .thenAnswer((_) async => Success(sampleBooking));
         return SeatSelectionBloc(
           getSeatsForRoute: mockGetSeatsForRoute,
           bookSeats: mockBookSeats,
@@ -165,10 +162,7 @@ void main() {
         );
       },
       act: (bloc) => bloc.add(
-        const ConfirmSeatBooking(
-          routeId: 'route-1',
-          passengerName: '',
-        ),
+        const ConfirmSeatBooking(routeId: 'route-1', passengerName: ''),
       ),
       expect: () => const [
         SeatSelectionState(status: SeatSelectionStatus.submitting),

@@ -17,10 +17,7 @@ final class LoadBookings extends BookingsEvent {
 }
 
 final class CancelBookingRequested extends BookingsEvent {
-  const CancelBookingRequested({
-    required this.bookingId,
-    required this.phone,
-  });
+  const CancelBookingRequested({required this.bookingId, required this.phone});
 
   final String bookingId;
   final String phone;

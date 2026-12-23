@@ -33,16 +33,12 @@ void main() {
     blocTest<RoutesBloc, RoutesState>(
       'emits [RoutesLoading, RoutesLoaded] when LoadShuttleRoutes succeeds',
       build: () {
-        when(() => mockGetShuttleRoutes()).thenAnswer(
-          (_) async => Success(sampleRoutes),
-        );
+        when(() => mockGetShuttleRoutes())
+            .thenAnswer((_) async => Success(sampleRoutes));
         return RoutesBloc(getShuttleRoutes: mockGetShuttleRoutes);
       },
       act: (bloc) => bloc.add(const LoadShuttleRoutes()),
-      expect: () => [
-        const RoutesLoading(),
-        RoutesLoaded(sampleRoutes),
-      ],
+      expect: () => [const RoutesLoading(), RoutesLoaded(sampleRoutes)],
     );
 
     blocTest<RoutesBloc, RoutesState>(
@@ -54,10 +50,7 @@ void main() {
         return RoutesBloc(getShuttleRoutes: mockGetShuttleRoutes);
       },
       act: (bloc) => bloc.add(const LoadShuttleRoutes()),
-      expect: () => const [
-        RoutesLoading(),
-        RoutesError('Network error'),
-      ],
+      expect: () => const [RoutesLoading(), RoutesError('Network error')],
     );
   });
 }

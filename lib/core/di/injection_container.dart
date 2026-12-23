@@ -21,9 +21,7 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/tr
 
 final sl = GetIt.instance;
 
-Future<void> initDependencies({
-  AppConfig config = const AppConfig(),
-}) async {
+Future<void> initDependencies({AppConfig config = const AppConfig()}) async {
   // Config
   sl.registerLazySingleton<AppConfig>(() => config);
   final preferences = await SharedPreferences.getInstance();
@@ -60,23 +58,14 @@ Future<void> initDependencies({
 
   // BLoCs
   sl.registerFactory(
-    () => TripListBloc(
-      getShuttleRoutes: sl(),
-      getTrips: sl(),
-      preferences: sl(),
-    ),
+    () =>
+        TripListBloc(getShuttleRoutes: sl(), getTrips: sl(), preferences: sl()),
   );
   sl.registerFactory(() => BookingFormBloc(createBooking: sl()));
   sl.registerFactory(
-    () => SeatSelectionBloc(
-      getSeatsForRoute: sl(),
-      bookSeats: sl(),
-    ),
+    () => SeatSelectionBloc(getSeatsForRoute: sl(), bookSeats: sl()),
   );
   sl.registerFactory(
-    () => BookingsBloc(
-      getBookings: sl(),
-      cancelBooking: sl(),
-    ),
+    () => BookingsBloc(getBookings: sl(), cancelBooking: sl()),
   );
 }

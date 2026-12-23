@@ -62,10 +62,7 @@ class ApiTrip {
 
   bool hasDeparted(DateTime now) => departureTime.isBefore(now);
 
-  ApiTrip copyWith({
-    int? availableSeats,
-    Set<String>? bookedSeatNumbers,
-  }) {
+  ApiTrip copyWith({int? availableSeats, Set<String>? bookedSeatNumbers}) {
     return ApiTrip(
       id: id,
       routeId: routeId,

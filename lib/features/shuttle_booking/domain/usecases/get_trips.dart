@@ -4,10 +4,7 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/trip
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/repositories/shuttle_booking_repository.dart';
 
 class GetTripsParams extends Equatable {
-  const GetTripsParams({
-    required this.routeId,
-    required this.date,
-  });
+  const GetTripsParams({required this.routeId, required this.date});
 
   final String routeId;
   final DateTime date;

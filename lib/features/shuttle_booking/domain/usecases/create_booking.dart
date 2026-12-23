@@ -23,13 +23,13 @@ class CreateBookingParams extends Equatable {
 
   @override
   List<Object?> get props => [
-        tripId,
-        pilgrimName,
-        phone,
-        numberOfSeats,
-        maxAvailableSeats,
-        idempotencyKey,
-      ];
+    tripId,
+    pilgrimName,
+    phone,
+    numberOfSeats,
+    maxAvailableSeats,
+    idempotencyKey,
+  ];
 }
 
 class CreateBooking {
@@ -58,9 +58,7 @@ class CreateBooking {
     }
 
     if (params.numberOfSeats < 1) {
-      return const FailureResult(
-        ValidationFailure('Select at least 1 seat.'),
-      );
+      return const FailureResult(ValidationFailure('Select at least 1 seat.'));
     }
 
     if (params.maxAvailableSeats != null &&

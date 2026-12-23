@@ -1,0 +1,23 @@
+{
+  "@@locale": "ml",
+  "appTitle": "TDB ഷട്ടിൽ ബുക്കിംഗ്",
+  "shuttleTrips": "ഷട്ടിൽ യാത്രകൾ",
+  "route": "റൂട്ട്",
+  "today": "ഇന്ന്",
+  "tomorrow": "നാളെ",
+  "seatsRemaining": "{count} സീറ്റുകൾ ലഭ്യം",
+  "full": "നിറഞ്ഞു",
+  "departed": "പുറപ്പെട്ടുപോയി",
+  "bookShuttleSeats": "ഷട്ടിൽ സീറ്റുകൾ ബുക്ക് ചെയ്യുക",
+  "pilgrimName": "യാത്രികന്റെ പേര്",
+  "phoneNumber": "ഫോൺ നമ്പർ",
+  "numberOfSeats": "സീറ്റുകളുടെ എണ്ണം",
+  "confirmBooking": "ബുക്കിംഗ് സ്ഥിരീകരിക്കുക",
+  "bookingSuccess": "ബുക്കിംഗ് വിജയിച്ചു",
+  "bookingError": "ബുക്കിംഗ് പരാജയപ്പെട്ടു",
+  "language": "ഭാഷ",
+  "english": "ഇംഗ്ലീഷ്",
+  "malayalam": "മലയാളം",
+  "noTrips": "ഈ തീയതിക്ക് യാത്രകൾ ലഭ്യമല്ല.",
+  "retry": "വീണ്ടും ശ്രമിക്കുക"
+}

@@ -4,10 +4,7 @@ import 'package:tdb_shuttle_mobile/core/router/app_routes.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 
 class BookingConfirmationPage extends StatelessWidget {
-  const BookingConfirmationPage({
-    super.key,
-    this.booking,
-  });
+  const BookingConfirmationPage({super.key, this.booking});
 
   final Booking? booking;
 
@@ -49,6 +46,7 @@ class BookingConfirmationPage extends StatelessWidget {
                   Text(
                     'Seat(s) Reserved!',
                     textAlign: TextAlign.center,
+                    semanticsLabel: 'Seat(s) Reserved! Booking successful.',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -112,16 +110,15 @@ class _DetailRow extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           Flexible(
             child: Text(
               value,
               textAlign: TextAlign.end,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
         ],

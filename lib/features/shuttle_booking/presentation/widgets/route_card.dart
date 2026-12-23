@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/shuttle_route.dart';
 
 class RouteCard extends StatelessWidget {
-  const RouteCard({
-    super.key,
-    required this.route,
-    required this.onTap,
-  });
+  const RouteCard({super.key, required this.route, required this.onTap});
 
   final ShuttleRoute route;
   final VoidCallback onTap;
@@ -70,10 +66,7 @@ class RouteCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
-                    Icons.arrow_forward,
-                    color: colorScheme.primary,
-                  ),
+                  Icon(Icons.arrow_forward, color: colorScheme.primary),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,

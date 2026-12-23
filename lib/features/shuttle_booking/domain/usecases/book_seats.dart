@@ -27,9 +27,7 @@ class BookSeats {
   Future<Result<Booking>> call(BookSeatsParams params) async {
     final trimmedRouteId = params.routeId.trim();
     if (trimmedRouteId.isEmpty) {
-      return const FailureResult(
-        ValidationFailure('Invalid shuttle route.'),
-      );
+      return const FailureResult(ValidationFailure('Invalid shuttle route.'));
     }
 
     final trimmedName = params.passengerName.trim();
@@ -39,8 +37,9 @@ class BookSeats {
       );
     }
 
-    final normalizedSeats =
-        params.seatNumbers.map((s) => s.trim().toUpperCase()).toList();
+    final normalizedSeats = params.seatNumbers
+        .map((s) => s.trim().toUpperCase())
+        .toList();
     if (normalizedSeats.isEmpty) {
       return const FailureResult(
         ValidationFailure('Please select at least one seat.'),

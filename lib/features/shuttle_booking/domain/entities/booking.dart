@@ -31,16 +31,16 @@ class Booking extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        routeId,
-        busNumber,
-        origin,
-        destination,
-        departureTime,
-        seatNumbers,
-        passengerName,
-        totalPrice,
-        status,
-        createdAt,
-      ];
+    id,
+    routeId,
+    busNumber,
+    origin,
+    destination,
+    departureTime,
+    seatNumbers,
+    passengerName,
+    totalPrice,
+    status,
+    createdAt,
+  ];
 }
