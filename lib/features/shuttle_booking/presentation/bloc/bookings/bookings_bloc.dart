@@ -34,13 +34,49 @@ class BookingsBloc extends Bloc<BookingsEvent, BookingsState> {
     CancelBookingRequested event,
     Emitter<BookingsState> emit,
   ) async {
+    final current = state;
+    if (current is BookingsLoaded && current.cancellingBookingId != null) {
+      return;
+    }
+
+    if (current is BookingsLoaded) {
+      emit(
+        BookingsLoaded(
+          current.bookings,
+          cancellingBookingId: event.bookingId,
+        ),
+      );
+    }
+
     final result = await _cancelBooking(event.bookingId);
     await result.fold(
-      onFailure: (failure) async => emit(BookingsError(failure.message)),
+      onFailure: (failure) async {
+        if (current is BookingsLoaded) {
+          emit(
+            BookingsLoaded(
+              current.bookings,
+              actionError: failure.message,
+            ),
+          );
+        } else {
+          emit(BookingsError(failure.message));
+        }
+      },
       onSuccess: (_) async {
         final refreshed = await _getBookings();
         refreshed.fold(
-          onFailure: (failure) => emit(BookingsError(failure.message)),
+          onFailure: (failure) {
+            if (current is BookingsLoaded) {
+              emit(
+                BookingsLoaded(
+                  current.bookings,
+                  actionError: failure.message,
+                ),
+              );
+            } else {
+              emit(BookingsError(failure.message));
+            }
+          },
           onSuccess: (bookings) => emit(BookingsLoaded(bookings)),
         );
       },

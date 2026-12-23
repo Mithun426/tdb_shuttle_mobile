@@ -59,6 +59,19 @@ void main() {
       }
     });
 
+    test('departed trip on day 0 stays in the past even at 01:00 AM', () async {
+      final earlyMorning = DateTime(2026, 12, 23, 1, 0);
+      final api = MockShuttleApi(
+        failureRate: 0.0,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        nowProvider: () => earlyMorning,
+      );
+
+      final trips = await api.getTrips('route-nilakkal-pamba', earlyMorning);
+      expect(trips.any((t) => t.hasDeparted(earlyMorning)), isTrue);
+    });
+
     test('createBooking, getBookings by phone, and cancelBooking release seats', () async {
       final fixedNow = DateTime(2026, 12, 23, 11, 0);
       final api = MockShuttleApi(
@@ -78,7 +91,7 @@ void main() {
         CreateBookingRequest(
           tripId: upcomingTrip.id,
           pilgrimName: 'Ayyappan Nair',
-          phone: '9876543210',
+          phone: '98765 43210',
           numberOfSeats: 2,
         ),
       );
@@ -87,12 +100,15 @@ void main() {
       expect(booking.numberOfSeats, 2);
       expect(booking.seatNumbers.length, 2);
 
-      final pilgrimBookings = await api.getBookings('9876543210');
+      final pilgrimBookings = await api.getBookings('98765-43210');
       expect(pilgrimBookings.length, 1);
       expect(pilgrimBookings.first.id, booking.id);
 
       final otherBookings = await api.getBookings('0000000000');
       expect(otherBookings, isEmpty);
+
+      final emptyPhoneBookings = await api.getBookings('   ');
+      expect(emptyPhoneBookings, isEmpty);
 
       final afterBookTrips =
           await api.getTrips('route-nilakkal-pamba', fixedNow);
@@ -103,11 +119,80 @@ void main() {
       final cancelled = await api.cancelBooking(booking.id);
       expect(cancelled.status, ApiBookingStatus.cancelled);
 
+      // Idempotent double-cancel must not double-release seats.
+      final cancelledAgain = await api.cancelBooking(booking.id);
+      expect(cancelledAgain.status, ApiBookingStatus.cancelled);
+
       final afterCancelTrips =
           await api.getTrips('route-nilakkal-pamba', fixedNow);
       final restoredTrip =
           afterCancelTrips.firstWhere((t) => t.id == upcomingTrip.id);
       expect(restoredTrip.availableSeats, initialAvailable);
+    });
+
+    test('rejects duplicate seats, departed trips, full trips, and short phones', () async {
+      final fixedNow = DateTime(2026, 12, 23, 11, 0);
+      final api = MockShuttleApi(
+        failureRate: 0.0,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        nowProvider: () => fixedNow,
+      );
+
+      final trips = await api.getTrips('route-nilakkal-pamba', fixedNow);
+      final departedTrip = trips.firstWhere((t) => t.hasDeparted(fixedNow));
+      final fullTrip = trips.firstWhere((t) => t.isFull);
+      final upcomingTrip =
+          trips.firstWhere((t) => !t.hasDeparted(fixedNow) && !t.isFull);
+
+      expect(
+        () => api.createBooking(
+          CreateBookingRequest(
+            tripId: upcomingTrip.id,
+            pilgrimName: 'Test User',
+            phone: '9876543210',
+            numberOfSeats: 2,
+            seatNumbers: const ['2a', '2A'],
+          ),
+        ),
+        throwsA(isA<MockApiBusinessException>()),
+      );
+
+      expect(
+        () => api.createBooking(
+          CreateBookingRequest(
+            tripId: departedTrip.id,
+            pilgrimName: 'Test User',
+            phone: '9876543210',
+            numberOfSeats: 1,
+          ),
+        ),
+        throwsA(isA<MockApiBusinessException>()),
+      );
+
+      expect(
+        () => api.createBooking(
+          CreateBookingRequest(
+            tripId: fullTrip.id,
+            pilgrimName: 'Test User',
+            phone: '9876543210',
+            numberOfSeats: 1,
+          ),
+        ),
+        throwsA(isA<MockApiBusinessException>()),
+      );
+
+      expect(
+        () => api.createBooking(
+          CreateBookingRequest(
+            tripId: upcomingTrip.id,
+            pilgrimName: 'Test User',
+            phone: '123',
+            numberOfSeats: 1,
+          ),
+        ),
+        throwsA(isA<MockApiBusinessException>()),
+      );
     });
   });
 }

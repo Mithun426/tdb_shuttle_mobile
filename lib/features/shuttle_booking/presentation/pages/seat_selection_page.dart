@@ -72,9 +72,11 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
             );
           } else if (state.status == SeatSelectionStatus.error &&
               state.errorMessage != null) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.errorMessage!)),
-            );
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text(state.errorMessage!)),
+              );
           }
         },
         builder: (context, state) {
@@ -90,8 +92,13 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(state.errorMessage ?? 'Unable to load seats.'),
+                    const Icon(Icons.cloud_off_outlined, size: 48),
                     const SizedBox(height: 12),
+                    Text(
+                      state.errorMessage ?? 'Unable to load seats.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => context
                           .read<SeatSelectionBloc>()
@@ -104,6 +111,7 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
             );
           }
 
+          final hasAvailableSeats = state.seats.any((s) => s.isAvailable);
           final selectedCount = state.selectedSeatNumbers.length;
           final pricePerSeat = route?.pricePerSeat ?? 0;
           final total = selectedCount * pricePerSeat;
@@ -114,6 +122,25 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!hasAvailableSeats)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Card(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Text(
+                          'All seats on this shuttle are currently booked.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onErrorContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 SeatGridWidget(
                   seats: state.seats,
                   selectedSeatNumbers: state.selectedSeatNumbers,
@@ -124,6 +151,7 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
                 const SizedBox(height: 20),
                 TextField(
                   controller: _passengerController,
+                  enabled: !isSubmitting && hasAvailableSeats,
                   decoration: const InputDecoration(
                     labelText: 'Passenger Name',
                     hintText: 'Enter full name',
@@ -164,7 +192,7 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
                 ),
                 const SizedBox(height: 16),
                 FilledButton(
-                  onPressed: isSubmitting
+                  onPressed: (isSubmitting || !hasAvailableSeats)
                       ? null
                       : () {
                           context.read<SeatSelectionBloc>().add(

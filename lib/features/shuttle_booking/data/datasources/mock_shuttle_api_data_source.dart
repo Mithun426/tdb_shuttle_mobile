@@ -33,15 +33,19 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
 
       for (final route in routes) {
         _routeCache[route.id] = route;
-        // Fetch today's trips; fall back to tomorrow if none are upcoming today.
         final tripsToday = await _api.getTrips(route.id, now);
         final upcomingToday = tripsToday
             .where((t) => !t.hasDeparted(now) && !t.isFull)
             .toList();
-        final chosenTrip = upcomingToday.isNotEmpty
-            ? upcomingToday.first
-            : (await _api.getTrips(route.id, tomorrow))
-                .firstWhere((t) => !t.isFull);
+
+        ApiTrip? chosenTrip = upcomingToday.firstOrNull;
+        if (chosenTrip == null) {
+          final tripsTomorrow = await _api.getTrips(route.id, tomorrow);
+          chosenTrip = tripsTomorrow.where((t) => !t.isFull).firstOrNull;
+        }
+        if (chosenTrip == null) {
+          continue;
+        }
 
         _tripCache[route.id] = chosenTrip;
         results.add(
@@ -79,9 +83,11 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
         throw NotFoundException('Shuttle route "$routeId" not found.');
       }
 
-      // Refresh trip state from API for the trip's date.
       final trips = await _api.getTrips(routeId, trip.departureTime);
-      final latestTrip = trips.firstWhere((t) => t.id == trip!.id);
+      final latestTrip = trips.where((t) => t.id == trip!.id).firstOrNull;
+      if (latestTrip == null) {
+        throw NotFoundException('Trip "${trip.id}" not found.');
+      }
       _tripCache[routeId] = latestTrip;
 
       return _buildSeatModels(routeId, latestTrip.bookedSeatNumbers);
@@ -129,7 +135,11 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
     required String passengerName,
   }) async {
     try {
-      final trip = _tripCache[routeId];
+      var trip = _tripCache[routeId];
+      if (trip == null) {
+        await getShuttleRoutes();
+        trip = _tripCache[routeId];
+      }
       if (trip == null) {
         throw NotFoundException('Shuttle route "$routeId" not found.');
       }
@@ -153,7 +163,9 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
       throw ServerException(e.message);
     } on MockApiBusinessException catch (e) {
       if (e.message.contains('already booked') ||
-          e.message.contains('seats left')) {
+          e.message.contains('seats left') ||
+          e.message.contains('seat(s) left') ||
+          e.message.contains('completely full')) {
         throw SeatUnavailableException(e.message);
       }
       throw ServerException(e.message);

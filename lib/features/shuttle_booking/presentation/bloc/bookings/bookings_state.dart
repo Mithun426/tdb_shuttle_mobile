@@ -17,12 +17,18 @@ final class BookingsLoading extends BookingsState {
 }
 
 final class BookingsLoaded extends BookingsState {
-  const BookingsLoaded(this.bookings);
+  const BookingsLoaded(
+    this.bookings, {
+    this.cancellingBookingId,
+    this.actionError,
+  });
 
   final List<Booking> bookings;
+  final String? cancellingBookingId;
+  final String? actionError;
 
   @override
-  List<Object?> get props => [bookings];
+  List<Object?> get props => [bookings, cancellingBookingId, actionError];
 }
 
 final class BookingsError extends BookingsState {

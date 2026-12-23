@@ -48,8 +48,10 @@ class _RoutesView extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(message, textAlign: TextAlign.center),
+                      const Icon(Icons.cloud_off_outlined, size: 48),
                       const SizedBox(height: 12),
+                      Text(message, textAlign: TextAlign.center),
+                      const SizedBox(height: 16),
                       FilledButton(
                         onPressed: () => context
                             .read<RoutesBloc>()
@@ -62,10 +64,21 @@ class _RoutesView extends StatelessWidget {
               ),
             RoutesLoaded(:final routes) => RefreshIndicator(
                 onRefresh: () async {
-                  context.read<RoutesBloc>().add(const LoadShuttleRoutes());
+                  final bloc = context.read<RoutesBloc>();
+                  final next =
+                      bloc.stream.firstWhere((s) => s is! RoutesLoading);
+                  bloc.add(const LoadShuttleRoutes());
+                  await next;
                 },
                 child: routes.isEmpty
-                    ? const Center(child: Text('No shuttle routes available.'))
+                    ? ListView(
+                        children: const [
+                          SizedBox(height: 120),
+                          Center(
+                            child: Text('No shuttle routes available.'),
+                          ),
+                        ],
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
                         itemCount: routes.length,

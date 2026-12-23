@@ -46,7 +46,14 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     ToggleSeat event,
     Emitter<SeatSelectionState> emit,
   ) {
-    final seat = state.seats.where((s) => s.seatNumber == event.seatNumber).firstOrNull;
+    // Prevent changing selection while submitting or after booking succeeded.
+    if (state.status == SeatSelectionStatus.submitting ||
+        state.status == SeatSelectionStatus.booked) {
+      return;
+    }
+
+    final seat =
+        state.seats.where((s) => s.seatNumber == event.seatNumber).firstOrNull;
     if (seat == null || !seat.isAvailable) {
       return;
     }
@@ -70,6 +77,12 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     ConfirmSeatBooking event,
     Emitter<SeatSelectionState> emit,
   ) async {
+    // Guard against duplicate submissions.
+    if (state.status == SeatSelectionStatus.submitting ||
+        state.status == SeatSelectionStatus.booked) {
+      return;
+    }
+
     emit(state.copyWith(status: SeatSelectionStatus.submitting));
 
     final sortedSeats = state.selectedSeatNumbers.toList()..sort();

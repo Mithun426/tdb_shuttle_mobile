@@ -40,6 +40,9 @@ class MockShuttleApi {
     '5A', '5B', '5C', '5D',
   ];
 
+  static String _normalizePhone(String phone) =>
+      phone.replaceAll(RegExp(r'[\s\-]'), '');
+
   Future<void> _simulateNetwork() async {
     final span = maxDelayMs - minDelayMs;
     final delayMs = minDelayMs + (span > 0 ? _random.nextInt(span + 1) : 0);
@@ -95,20 +98,14 @@ class MockShuttleApi {
       for (var routeIndex = 0; routeIndex < _routes.length; routeIndex++) {
         final route = _routes[routeIndex];
 
-        // 1) An early trip on day 0 that has already departed (relative to `now`).
-        final departedTime = now.subtract(const Duration(hours: 2));
-        final morningHour = dayOffset == 0
-            ? departedTime.hour
-            : 6 + routeIndex;
+        // 1) Early trip: on day 0, guaranteed to have already departed today.
+        final twoHoursAgo = now.subtract(const Duration(hours: 2));
+        final sameDayDeparted = twoHoursAgo.year == now.year &&
+            twoHoursAgo.month == now.month &&
+            twoHoursAgo.day == now.day;
         final morningDeparture = dayOffset == 0
-            ? DateTime(
-                now.year,
-                now.month,
-                now.day,
-                departedTime.hour,
-                departedTime.minute,
-              )
-            : date.add(Duration(hours: morningHour));
+            ? (sameDayDeparted ? twoHoursAgo : today)
+            : date.add(Duration(hours: 6 + routeIndex));
 
         _trips.add(
           ApiTrip(
@@ -125,7 +122,7 @@ class MockShuttleApi {
           ),
         );
 
-        // 2) A full trip (0 available seats).
+        // 2) Full trip (0 available seats).
         final middayDeparture = date.add(Duration(hours: 13 + routeIndex));
         _trips.add(
           ApiTrip(
@@ -142,7 +139,7 @@ class MockShuttleApi {
           ),
         );
 
-        // 3) An upcoming available evening trip.
+        // 3) Upcoming available evening trip.
         final eveningDeparture = date.add(Duration(hours: 18 + routeIndex));
         _trips.add(
           ApiTrip(
@@ -193,12 +190,12 @@ class MockShuttleApi {
     await _simulateNetwork();
 
     final name = request.pilgrimName.trim();
-    final phone = request.phone.trim();
+    final phone = _normalizePhone(request.phone);
     if (name.isEmpty) {
       throw const MockApiBusinessException('Pilgrim name is required.');
     }
-    if (phone.isEmpty) {
-      throw const MockApiBusinessException('Phone number is required.');
+    if (phone.isEmpty || phone.length < 7) {
+      throw const MockApiBusinessException('A valid phone number is required.');
     }
     if (request.numberOfSeats <= 0) {
       throw const MockApiBusinessException(
@@ -219,20 +216,31 @@ class MockShuttleApi {
       );
     }
 
+    if (trip.isFull) {
+      throw const MockApiBusinessException('This trip is completely full.');
+    }
+
     if (trip.availableSeats < request.numberOfSeats) {
       throw MockApiBusinessException(
-        'Only ${trip.availableSeats} seats left on this trip.',
+        'Only ${trip.availableSeats} seat(s) left on this trip.',
       );
     }
 
     final List<String> assignedSeats;
     if (request.seatNumbers != null && request.seatNumbers!.isNotEmpty) {
-      if (request.seatNumbers!.length != request.numberOfSeats) {
+      final normalizedSeats =
+          request.seatNumbers!.map((s) => s.trim().toUpperCase()).toList();
+      if (normalizedSeats.length != request.numberOfSeats) {
         throw const MockApiBusinessException(
           'seatNumbers length must match numberOfSeats.',
         );
       }
-      for (final seat in request.seatNumbers!) {
+      if (normalizedSeats.toSet().length != normalizedSeats.length) {
+        throw const MockApiBusinessException(
+          'Duplicate seat numbers are not allowed.',
+        );
+      }
+      for (final seat in normalizedSeats) {
         if (!_allSeatLabels.contains(seat)) {
           throw MockApiBusinessException('Invalid seat "$seat".');
         }
@@ -240,7 +248,7 @@ class MockShuttleApi {
           throw MockApiBusinessException('Seat "$seat" is already booked.');
         }
       }
-      assignedSeats = List<String>.unmodifiable(request.seatNumbers!);
+      assignedSeats = List<String>.unmodifiable(normalizedSeats);
     } else {
       assignedSeats = _allSeatLabels
           .where((s) => !trip.bookedSeatNumbers.contains(s))
@@ -250,8 +258,10 @@ class MockShuttleApi {
 
     final updatedBooked = Set<String>.from(trip.bookedSeatNumbers)
       ..addAll(assignedSeats);
+    final updatedAvailable =
+        (trip.availableSeats - assignedSeats.length).clamp(0, trip.totalSeats);
     _trips[tripIndex] = trip.copyWith(
-      availableSeats: trip.availableSeats - assignedSeats.length,
+      availableSeats: updatedAvailable,
       bookedSeatNumbers: Set<String>.unmodifiable(updatedBooked),
     );
 
@@ -280,14 +290,18 @@ class MockShuttleApi {
   /// Returns all bookings for a pilgrim's [phone] number.
   Future<List<ApiBooking>> getBookings(String phone) async {
     await _simulateNetwork();
-    final normalized = phone.trim();
+    final normalized = _normalizePhone(phone);
+    if (normalized.isEmpty) {
+      return const [];
+    }
     final results = _bookings
-        .where((b) => b.phone == normalized)
+        .where((b) => _normalizePhone(b.phone) == normalized)
         .toList(growable: false);
     return List<ApiBooking>.unmodifiable(results);
   }
 
   /// Cancels [bookingId] and releases its seats back to the trip.
+  /// Idempotent: cancelling an already-cancelled booking returns it unchanged.
   Future<ApiBooking> cancelBooking(String bookingId) async {
     await _simulateNetwork();
 
@@ -306,8 +320,11 @@ class MockShuttleApi {
       final trip = _trips[tripIndex];
       final updatedBooked = Set<String>.from(trip.bookedSeatNumbers)
         ..removeAll(booking.seatNumbers);
+      final updatedAvailable =
+          (trip.availableSeats + booking.seatNumbers.length)
+              .clamp(0, trip.totalSeats);
       _trips[tripIndex] = trip.copyWith(
-        availableSeats: trip.availableSeats + booking.seatNumbers.length,
+        availableSeats: updatedAvailable,
         bookedSeatNumbers: Set<String>.unmodifiable(updatedBooked),
       );
     }

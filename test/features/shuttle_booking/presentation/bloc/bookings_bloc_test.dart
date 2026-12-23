@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:tdb_shuttle_mobile/core/error/failures.dart';
 import 'package:tdb_shuttle_mobile/core/utils/result.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/cancel_booking.dart';
@@ -71,6 +72,7 @@ void main() {
 
     blocTest<BookingsBloc, BookingsState>(
       'refreshes bookings after CancelBookingRequested succeeds',
+      seed: () => BookingsLoaded([confirmedBooking]),
       build: () {
         when(() => mockCancelBooking('BK-1001')).thenAnswer(
           (_) async => Success(cancelledBooking),
@@ -85,7 +87,36 @@ void main() {
       },
       act: (bloc) => bloc.add(const CancelBookingRequested('BK-1001')),
       expect: () => [
+        BookingsLoaded(
+          [confirmedBooking],
+          cancellingBookingId: 'BK-1001',
+        ),
         BookingsLoaded([cancelledBooking]),
+      ],
+    );
+
+    blocTest<BookingsBloc, BookingsState>(
+      'preserves bookings list and sets actionError when cancel fails',
+      seed: () => BookingsLoaded([confirmedBooking]),
+      build: () {
+        when(() => mockCancelBooking('BK-1001')).thenAnswer(
+          (_) async => const FailureResult(ServerFailure('Network error')),
+        );
+        return BookingsBloc(
+          getBookings: mockGetBookings,
+          cancelBooking: mockCancelBooking,
+        );
+      },
+      act: (bloc) => bloc.add(const CancelBookingRequested('BK-1001')),
+      expect: () => [
+        BookingsLoaded(
+          [confirmedBooking],
+          cancellingBookingId: 'BK-1001',
+        ),
+        BookingsLoaded(
+          [confirmedBooking],
+          actionError: 'Network error',
+        ),
       ],
     );
   });

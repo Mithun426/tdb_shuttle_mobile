@@ -25,20 +25,36 @@ class BookSeats {
   final ShuttleBookingRepository _repository;
 
   Future<Result<Booking>> call(BookSeatsParams params) async {
+    final trimmedRouteId = params.routeId.trim();
+    if (trimmedRouteId.isEmpty) {
+      return const FailureResult(
+        ValidationFailure('Invalid shuttle route.'),
+      );
+    }
+
     final trimmedName = params.passengerName.trim();
     if (trimmedName.isEmpty) {
       return const FailureResult(
         ValidationFailure('Passenger name cannot be empty.'),
       );
     }
-    if (params.seatNumbers.isEmpty) {
+
+    final normalizedSeats =
+        params.seatNumbers.map((s) => s.trim().toUpperCase()).toList();
+    if (normalizedSeats.isEmpty) {
       return const FailureResult(
         ValidationFailure('Please select at least one seat.'),
       );
     }
+    if (normalizedSeats.toSet().length != normalizedSeats.length) {
+      return const FailureResult(
+        ValidationFailure('Duplicate seat numbers are not allowed.'),
+      );
+    }
+
     return _repository.bookSeats(
-      routeId: params.routeId,
-      seatNumbers: params.seatNumbers,
+      routeId: trimmedRouteId,
+      seatNumbers: normalizedSeats,
       passengerName: trimmedName,
     );
   }
