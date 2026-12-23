@@ -35,6 +35,7 @@ class RealShuttleApiDataSource implements ShuttleRemoteDataSource {
     required String pilgrimName,
     required String phone,
     required int numberOfSeats,
+    String? idempotencyKey,
   }) {
     // TODO: POST $baseUrl/bookings
     throw const ServerException('RealShuttleApiDataSource is not configured.');

@@ -86,6 +86,7 @@ class CreateBookingRequest {
     required this.phone,
     required this.numberOfSeats,
     this.seatNumbers,
+    this.idempotencyKey,
   });
 
   final String tripId;
@@ -93,6 +94,7 @@ class CreateBookingRequest {
   final String phone;
   final int numberOfSeats;
   final List<String>? seatNumbers;
+  final String? idempotencyKey;
 }
 
 enum ApiBookingStatus { confirmed, cancelled }

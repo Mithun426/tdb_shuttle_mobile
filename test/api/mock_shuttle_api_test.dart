@@ -227,5 +227,41 @@ void main() {
         7,
       );
     });
+
+    test('idempotency key reuses a booking when the response is lost', () async {
+      final fixedNow = DateTime(2026, 12, 23, 11, 0);
+      final api = MockShuttleApi(
+        failureRate: 0.0,
+        postCommitFailureRate: 1.0,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        nowProvider: () => fixedNow,
+      );
+      final trips = await api.getTrips(
+        'route-nilakkal-pamba',
+        fixedNow.add(const Duration(days: 1)),
+      );
+      final trip = trips.singleWhere((t) => t.availableSeats == 10);
+      final request = CreateBookingRequest(
+        tripId: trip.id,
+        pilgrimName: 'Test User',
+        phone: '9876543210',
+        numberOfSeats: 3,
+        idempotencyKey: 'submit-123',
+      );
+
+      await expectLater(api.createBooking(request), throwsA(isA<MockNetworkException>()));
+      final retried = await api.createBooking(request);
+      expect(retried.numberOfSeats, 3);
+
+      final updatedTrips = await api.getTrips(
+        'route-nilakkal-pamba',
+        fixedNow.add(const Duration(days: 1)),
+      );
+      expect(
+        updatedTrips.singleWhere((t) => t.id == trip.id).availableSeats,
+        7,
+      );
+    });
   });
 }

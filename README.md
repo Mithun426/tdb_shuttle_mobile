@@ -37,3 +37,11 @@ xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
 Supported route codes are `NLK-PMB`, `PMB-NLK`, and `ERU-PMB`. The date must use
 `YYYY-MM-DD`; an omitted or invalid parameter falls back to the saved/default
 selection.
+
+## Safe booking retries
+
+Booking requests carry a client-generated idempotency key. The mock API stores
+the confirmed booking by that key: if the server commits a booking but the
+response is lost, retrying the same key returns the existing booking instead of
+decrementing seats again. Set `mockPostCommitFailureRate` in `AppConfig` to
+exercise response-loss failures (for example `1.0` for deterministic tests).
