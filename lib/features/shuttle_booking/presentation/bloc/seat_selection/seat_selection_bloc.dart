@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/book_seats.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_seats_for_route.dart';
@@ -8,9 +10,9 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
   SeatSelectionBloc({
     required GetSeatsForRoute getSeatsForRoute,
     required BookSeats bookSeats,
-  })  : _getSeatsForRoute = getSeatsForRoute,
-        _bookSeats = bookSeats,
-        super(const SeatSelectionState()) {
+  }) : _getSeatsForRoute = getSeatsForRoute,
+       _bookSeats = bookSeats,
+       super(const SeatSelectionState()) {
     on<LoadSeats>(_onLoadSeats);
     on<ToggleSeat>(_onToggleSeat);
     on<ConfirmSeatBooking>(_onConfirmSeatBooking);
@@ -42,18 +44,16 @@ class SeatSelectionBloc extends Bloc<SeatSelectionEvent, SeatSelectionState> {
     );
   }
 
-  void _onToggleSeat(
-    ToggleSeat event,
-    Emitter<SeatSelectionState> emit,
-  ) {
+  void _onToggleSeat(ToggleSeat event, Emitter<SeatSelectionState> emit) {
     // Prevent changing selection while submitting or after booking succeeded.
     if (state.status == SeatSelectionStatus.submitting ||
         state.status == SeatSelectionStatus.booked) {
       return;
     }
 
-    final seat =
-        state.seats.where((s) => s.seatNumber == event.seatNumber).firstOrNull;
+    final seat = state.seats
+        .where((s) => s.seatNumber == event.seatNumber)
+        .firstOrNull;
     if (seat == null || !seat.isAvailable) {
       return;
     }

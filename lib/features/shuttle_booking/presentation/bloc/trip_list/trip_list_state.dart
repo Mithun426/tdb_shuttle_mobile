@@ -51,11 +51,11 @@ class TripListState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        routes,
-        selectedRouteId,
-        selectedDate,
-        trips,
-        errorMessage,
-      ];
+    status,
+    routes,
+    selectedRouteId,
+    selectedDate,
+    trips,
+    errorMessage,
+  ];
 }

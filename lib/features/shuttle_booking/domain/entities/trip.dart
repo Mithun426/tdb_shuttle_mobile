@@ -31,14 +31,14 @@ class Trip extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        routeId,
-        routeName,
-        busNumber,
-        departureTime,
-        arrivalTime,
-        pricePerSeat,
-        totalSeats,
-        availableSeats,
-      ];
+    id,
+    routeId,
+    routeName,
+    busNumber,
+    departureTime,
+    arrivalTime,
+    pricePerSeat,
+    totalSeats,
+    availableSeats,
+  ];
 }

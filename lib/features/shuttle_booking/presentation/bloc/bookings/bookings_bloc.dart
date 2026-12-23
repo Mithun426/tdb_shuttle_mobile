@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/cancel_booking.dart';
@@ -9,9 +11,9 @@ class BookingsBloc extends Bloc<BookingsEvent, BookingsState> {
   BookingsBloc({
     required GetBookings getBookings,
     required CancelBooking cancelBooking,
-  })  : _getBookings = getBookings,
-        _cancelBooking = cancelBooking,
-        super(const BookingsInitial()) {
+  }) : _getBookings = getBookings,
+       _cancelBooking = cancelBooking,
+       super(const BookingsInitial()) {
     on<LoadBookings>(_onLoadBookings);
     on<CancelBookingRequested>(_onCancelBookingRequested);
   }
@@ -69,12 +71,7 @@ class BookingsBloc extends Bloc<BookingsEvent, BookingsState> {
     await result.fold(
       onFailure: (failure) async {
         if (current is BookingsLoaded) {
-          emit(
-            BookingsLoaded(
-              current.bookings,
-              actionError: failure.message,
-            ),
-          );
+          emit(BookingsLoaded(current.bookings, actionError: failure.message));
         } else {
           emit(BookingsError(failure.message));
         }
@@ -85,10 +82,7 @@ class BookingsBloc extends Bloc<BookingsEvent, BookingsState> {
           onFailure: (failure) {
             if (current is BookingsLoaded) {
               emit(
-                BookingsLoaded(
-                  current.bookings,
-                  actionError: failure.message,
-                ),
+                BookingsLoaded(current.bookings, actionError: failure.message),
               );
             } else {
               emit(BookingsError(failure.message));

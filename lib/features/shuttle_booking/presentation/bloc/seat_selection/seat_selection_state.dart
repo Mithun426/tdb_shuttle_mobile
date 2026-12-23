@@ -2,14 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/seat.dart';
 
-enum SeatSelectionStatus {
-  initial,
-  loading,
-  loaded,
-  submitting,
-  booked,
-  error,
-}
+enum SeatSelectionStatus { initial, loading, loaded, submitting, booked, error }
 
 class SeatSelectionState extends Equatable {
   const SeatSelectionState({
@@ -44,10 +37,10 @@ class SeatSelectionState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        seats,
-        selectedSeatNumbers,
-        confirmedBooking,
-        errorMessage,
-      ];
+    status,
+    seats,
+    selectedSeatNumbers,
+    confirmedBooking,
+    errorMessage,
+  ];
 }

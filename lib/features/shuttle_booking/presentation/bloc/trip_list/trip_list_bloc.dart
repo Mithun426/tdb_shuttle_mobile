@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_initializing_formals
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_shuttle_routes.dart';
@@ -12,20 +14,20 @@ class TripListBloc extends Bloc<TripListEvent, TripListState> {
     required SharedPreferences preferences,
     DateTime? initialDate,
     String? initialRouteId,
-  })  : _getShuttleRoutes = getShuttleRoutes,
-        _getTrips = getTrips,
-        _preferences = preferences,
-        super(
-          TripListState(
-            selectedRouteId:
-                initialRouteId ?? preferences.getString(_selectedRouteKey),
-            selectedDate: _normalizeDate(
-              initialDate ??
-                  _parseDate(preferences.getString(_selectedDateKey)) ??
-                  DateTime.now(),
-            ),
-          ),
-        ) {
+  }) : _getShuttleRoutes = getShuttleRoutes,
+       _getTrips = getTrips,
+       _preferences = preferences,
+       super(
+         TripListState(
+           selectedRouteId:
+               initialRouteId ?? preferences.getString(_selectedRouteKey),
+           selectedDate: _normalizeDate(
+             initialDate ??
+                 _parseDate(preferences.getString(_selectedDateKey)) ??
+                 DateTime.now(),
+           ),
+         ),
+       ) {
     on<LoadInitialTrips>(_onLoadInitialTrips);
     on<SelectRoute>(_onSelectRoute);
     on<SelectDate>(_onSelectDate);
@@ -205,12 +207,8 @@ class TripListBloc extends Bloc<TripListEvent, TripListState> {
           errorMessage: failure.message,
         ),
       ),
-      onSuccess: (trips) => emit(
-        state.copyWith(
-          status: TripListStatus.loaded,
-          trips: trips,
-        ),
-      ),
+      onSuccess: (trips) =>
+          emit(state.copyWith(status: TripListStatus.loaded, trips: trips)),
     );
   }
 }

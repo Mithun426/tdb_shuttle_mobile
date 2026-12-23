@@ -19,11 +19,11 @@ class ShuttleRoute extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        origin,
-        destination,
-        pricePerSeat,
-        estimatedDurationMinutes,
-      ];
+    id,
+    name,
+    origin,
+    destination,
+    pricePerSeat,
+    estimatedDurationMinutes,
+  ];
 }

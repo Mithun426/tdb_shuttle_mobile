@@ -39,62 +39,58 @@ class _RoutesView extends StatelessWidget {
       body: BlocBuilder<RoutesBloc, RoutesState>(
         builder: (context, state) {
           return switch (state) {
-            RoutesInitial() || RoutesLoading() => const Center(
-                child: CircularProgressIndicator(),
-              ),
+            RoutesInitial() ||
+            RoutesLoading() => const Center(child: CircularProgressIndicator()),
             RoutesError(:final message) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.cloud_off_outlined, size: 48),
-                      const SizedBox(height: 12),
-                      Text(message, textAlign: TextAlign.center),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () => context
-                            .read<RoutesBloc>()
-                            .add(const LoadShuttleRoutes()),
-                        child: const Text('Retry'),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.cloud_off_outlined, size: 48),
+                    const SizedBox(height: 12),
+                    Text(message, textAlign: TextAlign.center),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => context.read<RoutesBloc>().add(
+                        const LoadShuttleRoutes(),
                       ),
-                    ],
-                  ),
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
               ),
+            ),
             RoutesLoaded(:final routes) => RefreshIndicator(
-                onRefresh: () async {
-                  final bloc = context.read<RoutesBloc>();
-                  final next =
-                      bloc.stream.firstWhere((s) => s is! RoutesLoading);
-                  bloc.add(const LoadShuttleRoutes());
-                  await next;
-                },
-                child: routes.isEmpty
-                    ? ListView(
-                        children: const [
-                          SizedBox(height: 120),
-                          Center(
-                            child: Text('No shuttle routes available.'),
+              onRefresh: () async {
+                final bloc = context.read<RoutesBloc>();
+                final next = bloc.stream.firstWhere((s) => s is! RoutesLoading);
+                bloc.add(const LoadShuttleRoutes());
+                await next;
+              },
+              child: routes.isEmpty
+                  ? ListView(
+                      children: const [
+                        SizedBox(height: 120),
+                        Center(child: Text('No shuttle routes available.')),
+                      ],
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(16),
+                      itemCount: routes.length,
+                      itemBuilder: (context, index) {
+                        final route = routes[index];
+                        return RouteCard(
+                          route: route,
+                          onTap: () => context.pushNamed(
+                            AppRoutes.seatSelectionName,
+                            pathParameters: {'routeId': route.id},
+                            extra: route,
                           ),
-                        ],
-                      )
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: routes.length,
-                        itemBuilder: (context, index) {
-                          final route = routes[index];
-                          return RouteCard(
-                            route: route,
-                            onTap: () => context.pushNamed(
-                              AppRoutes.seatSelectionName,
-                              pathParameters: {'routeId': route.id},
-                              extra: route,
-                            ),
-                          );
-                        },
-                      ),
-              ),
+                        );
+                      },
+                    ),
+            ),
           };
         },
       ),

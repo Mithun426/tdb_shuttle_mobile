@@ -26,11 +26,11 @@ final class SubmitBooking extends BookingFormEvent {
 
   @override
   List<Object?> get props => [
-        tripId,
-        pilgrimName,
-        phone,
-        numberOfSeats,
-        maxAvailableSeats,
-        idempotencyKey,
-      ];
+    tripId,
+    pilgrimName,
+    phone,
+    numberOfSeats,
+    maxAvailableSeats,
+    idempotencyKey,
+  ];
 }

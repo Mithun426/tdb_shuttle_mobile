@@ -24,7 +24,9 @@ void main() {
     await sl.reset();
   });
 
-  testWidgets('Malayalam switch changes interface and date labels', (tester) async {
+  testWidgets('Malayalam switch changes interface and date labels', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ShuttleBookingApp(router: AppRouter.createRouter()),
     );

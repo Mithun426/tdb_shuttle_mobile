@@ -55,9 +55,8 @@ void main() {
     blocTest<BookingsBloc, BookingsState>(
       'emits [BookingsLoading, BookingsLoaded] on LoadBookings',
       build: () {
-        when(() => mockGetBookings('9876543210')).thenAnswer(
-          (_) async => Success([confirmedBooking]),
-        );
+        when(() => mockGetBookings('9876543210'))
+            .thenAnswer((_) async => Success([confirmedBooking]));
         return BookingsBloc(
           getBookings: mockGetBookings,
           cancelBooking: mockCancelBooking,
@@ -74,28 +73,20 @@ void main() {
       'refreshes bookings after CancelBookingRequested succeeds',
       seed: () => BookingsLoaded([confirmedBooking]),
       build: () {
-        when(() => mockCancelBooking('BK-1001')).thenAnswer(
-          (_) async => Success(cancelledBooking),
-        );
-        when(() => mockGetBookings('9876543210')).thenAnswer(
-          (_) async => Success([cancelledBooking]),
-        );
+        when(() => mockCancelBooking('BK-1001'))
+            .thenAnswer((_) async => Success(cancelledBooking));
+        when(() => mockGetBookings('9876543210'))
+            .thenAnswer((_) async => Success([cancelledBooking]));
         return BookingsBloc(
           getBookings: mockGetBookings,
           cancelBooking: mockCancelBooking,
         );
       },
       act: (bloc) => bloc.add(
-        const CancelBookingRequested(
-          bookingId: 'BK-1001',
-          phone: '9876543210',
-        ),
+        const CancelBookingRequested(bookingId: 'BK-1001', phone: '9876543210'),
       ),
       expect: () => [
-        BookingsLoaded(
-          [cancelledBooking],
-          cancellingBookingId: 'BK-1001',
-        ),
+        BookingsLoaded([cancelledBooking], cancellingBookingId: 'BK-1001'),
         BookingsLoaded([cancelledBooking]),
       ],
     );
@@ -113,20 +104,11 @@ void main() {
         );
       },
       act: (bloc) => bloc.add(
-        const CancelBookingRequested(
-          bookingId: 'BK-1001',
-          phone: '9876543210',
-        ),
+        const CancelBookingRequested(bookingId: 'BK-1001', phone: '9876543210'),
       ),
       expect: () => [
-        BookingsLoaded(
-          [cancelledBooking],
-          cancellingBookingId: 'BK-1001',
-        ),
-        BookingsLoaded(
-          [confirmedBooking],
-          actionError: 'Network error',
-        ),
+        BookingsLoaded([cancelledBooking], cancellingBookingId: 'BK-1001'),
+        BookingsLoaded([confirmedBooking], actionError: 'Network error'),
       ],
     );
   });

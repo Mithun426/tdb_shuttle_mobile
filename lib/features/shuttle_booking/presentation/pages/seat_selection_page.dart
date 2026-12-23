@@ -10,11 +10,7 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/se
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/widgets/seat_grid_widget.dart';
 
 class SeatSelectionPage extends StatelessWidget {
-  const SeatSelectionPage({
-    super.key,
-    required this.routeId,
-    this.route,
-  });
+  const SeatSelectionPage({super.key, required this.routeId, this.route});
 
   final String routeId;
   final ShuttleRoute? route;
@@ -29,10 +25,7 @@ class SeatSelectionPage extends StatelessWidget {
 }
 
 class _SeatSelectionView extends StatefulWidget {
-  const _SeatSelectionView({
-    required this.routeId,
-    this.route,
-  });
+  const _SeatSelectionView({required this.routeId, this.route});
 
   final String routeId;
   final ShuttleRoute? route;
@@ -74,9 +67,7 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
               state.errorMessage != null) {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(state.errorMessage!)),
-              );
+              ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
         },
         builder: (context, state) {
@@ -85,7 +76,8 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state.status == SeatSelectionStatus.error && state.seats.isEmpty) {
+          if (state.status == SeatSelectionStatus.error &&
+              state.seats.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -100,9 +92,9 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: () => context
-                          .read<SeatSelectionBloc>()
-                          .add(LoadSeats(widget.routeId)),
+                      onPressed: () => context.read<SeatSelectionBloc>().add(
+                        LoadSeats(widget.routeId),
+                      ),
                       child: const Text('Retry'),
                     ),
                   ],
@@ -178,9 +170,7 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
                               const SizedBox(height: 4),
                               Text(
                                 'Total: \$${total.toStringAsFixed(2)}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleMedium
+                                style: Theme.of(context).textTheme.titleMedium
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),
                             ],
@@ -196,11 +186,11 @@ class _SeatSelectionViewState extends State<_SeatSelectionView> {
                       ? null
                       : () {
                           context.read<SeatSelectionBloc>().add(
-                                ConfirmSeatBooking(
-                                  routeId: widget.routeId,
-                                  passengerName: _passengerController.text,
-                                ),
-                              );
+                            ConfirmSeatBooking(
+                              routeId: widget.routeId,
+                              passengerName: _passengerController.text,
+                            ),
+                          );
                         },
                   child: isSubmitting
                       ? const SizedBox(

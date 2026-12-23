@@ -13,7 +13,7 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/seat
 /// contract so the app can swap between mock and real APIs seamlessly.
 class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
   MockShuttleApiDataSource({MockShuttleApi? api})
-      : _api = api ?? MockShuttleApi();
+    : _api = api ?? MockShuttleApi();
 
   final MockShuttleApi _api;
   final Map<String, ApiRoute> _routeCache = {};
@@ -151,19 +151,36 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
       final now = DateTime.now();
       final trips = await _api.getTrips(routeId, now);
       final trip = trips
-          .where((candidate) =>
-              !candidate.hasDeparted(now) && candidate.availableSeats > 0)
+          .where(
+            (candidate) =>
+                !candidate.hasDeparted(now) && candidate.availableSeats > 0,
+          )
           .firstOrNull;
       if (trip == null) {
         throw const NotFoundException('No bookable trip found for this route.');
       }
 
       const labels = [
-        '1A', '1B', '1C', '1D',
-        '2A', '2B', '2C', '2D',
-        '3A', '3B', '3C', '3D',
-        '4A', '4B', '4C', '4D',
-        '5A', '5B', '5C', '5D',
+        '1A',
+        '1B',
+        '1C',
+        '1D',
+        '2A',
+        '2B',
+        '2C',
+        '2D',
+        '3A',
+        '3B',
+        '3C',
+        '3D',
+        '4A',
+        '4B',
+        '4C',
+        '4D',
+        '5A',
+        '5B',
+        '5C',
+        '5D',
       ];
       return [
         for (var index = 0; index < labels.length; index++)
@@ -200,9 +217,11 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
       final now = DateTime.now();
       final trips = await _api.getTrips(routeId, now);
       final trip = trips
-          .where((candidate) =>
-              !candidate.hasDeparted(now) &&
-              candidate.availableSeats >= seatNumbers.length)
+          .where(
+            (candidate) =>
+                !candidate.hasDeparted(now) &&
+                candidate.availableSeats >= seatNumbers.length,
+          )
           .firstOrNull;
       if (trip == null) {
         throw const SeatUnavailableException(
