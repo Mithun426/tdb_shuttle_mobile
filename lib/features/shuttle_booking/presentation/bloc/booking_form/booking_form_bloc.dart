@@ -30,6 +30,7 @@ class BookingFormBloc extends Bloc<BookingFormEvent, BookingFormState> {
         phone: event.phone,
         numberOfSeats: event.numberOfSeats,
         maxAvailableSeats: event.maxAvailableSeats,
+        idempotencyKey: event.idempotencyKey,
       ),
     );
 

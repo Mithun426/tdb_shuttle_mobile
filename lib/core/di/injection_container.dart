@@ -37,6 +37,7 @@ Future<void> initDependencies({
           failureRate: config.mockFailureRate,
           minDelayMs: config.mockMinDelayMs,
           maxDelayMs: config.mockMaxDelayMs,
+          postCommitFailureRate: config.mockPostCommitFailureRate,
         ),
       );
     }

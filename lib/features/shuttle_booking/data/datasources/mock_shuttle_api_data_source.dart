@@ -84,6 +84,7 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
     required String pilgrimName,
     required String phone,
     required int numberOfSeats,
+    String? idempotencyKey,
   }) async {
     try {
       final apiBooking = await _api.createBooking(
@@ -92,6 +93,7 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
           pilgrimName: pilgrimName,
           phone: phone,
           numberOfSeats: numberOfSeats,
+          idempotencyKey: idempotencyKey,
         ),
       );
       return _mapBooking(apiBooking, _routeCache[apiBooking.routeId]);

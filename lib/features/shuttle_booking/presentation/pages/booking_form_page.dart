@@ -46,6 +46,8 @@ class _BookingFormViewState extends State<_BookingFormView> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _seatsController = TextEditingController(text: '1');
+  late final String _idempotencyKey =
+      'booking-${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(this)}';
 
   @override
   void dispose() {
@@ -74,6 +76,7 @@ class _BookingFormViewState extends State<_BookingFormView> {
             phone: _phoneController.text.trim(),
             numberOfSeats: seats,
             maxAvailableSeats: trip.availableSeats,
+            idempotencyKey: _idempotencyKey,
           ),
         );
   }

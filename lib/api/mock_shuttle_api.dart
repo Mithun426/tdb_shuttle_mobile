@@ -12,9 +12,12 @@ class MockShuttleApi {
     this.failureRate = 0.20,
     this.minDelayMs = 200,
     this.maxDelayMs = 1500,
+    this.postCommitFailureRate = 0.0,
     Random? random,
     DateTime Function()? nowProvider,
   })  : assert(failureRate >= 0.0 && failureRate <= 1.0),
+  assert(postCommitFailureRate >= 0.0 &&
+      postCommitFailureRate <= 1.0),
         assert(minDelayMs >= 0 && maxDelayMs >= minDelayMs),
         _random = random ?? Random(),
         _nowProvider = nowProvider ?? DateTime.now {
@@ -24,12 +27,14 @@ class MockShuttleApi {
   final double failureRate;
   final int minDelayMs;
   final int maxDelayMs;
+  final double postCommitFailureRate;
   final Random _random;
   final DateTime Function() _nowProvider;
 
   late final List<ApiRoute> _routes;
   late final List<ApiTrip> _trips;
   final List<ApiBooking> _bookings = [];
+  final Map<String, ApiBooking> _idempotentBookings = {};
   int _bookingSequence = 1000;
 
   static const List<String> _allSeatLabels = [
@@ -191,6 +196,11 @@ class MockShuttleApi {
 
   /// Books seats on a trip for a pilgrim ([CreateBookingRequest]).
   Future<ApiBooking> createBooking(CreateBookingRequest request) async {
+    final idempotencyKey = request.idempotencyKey;
+    if (idempotencyKey != null &&
+        _idempotentBookings.containsKey(idempotencyKey)) {
+      return _idempotentBookings[idempotencyKey]!;
+    }
     await _simulateNetwork();
 
     final name = request.pilgrimName.trim();
@@ -288,6 +298,15 @@ class MockShuttleApi {
     );
 
     _bookings.insert(0, booking);
+    if (idempotencyKey != null) {
+      _idempotentBookings[idempotencyKey] = booking;
+    }
+    if (postCommitFailureRate > 0 &&
+        _random.nextDouble() < postCommitFailureRate) {
+      throw const MockNetworkException(
+        'Server accepted booking but response was lost. Please retry.',
+      );
+    }
     return booking;
   }
 

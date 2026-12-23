@@ -20,6 +20,7 @@ abstract interface class ShuttleRemoteDataSource {
     required String pilgrimName,
     required String phone,
     required int numberOfSeats,
+    String? idempotencyKey,
   });
 
   Future<List<BookingModel>> getBookings(String phone);

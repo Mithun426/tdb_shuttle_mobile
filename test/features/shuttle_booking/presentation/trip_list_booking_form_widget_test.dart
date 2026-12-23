@@ -51,6 +51,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('seat_count_field')), '3');
       await tester.tap(find.byKey(const Key('confirm_booking_button')));
+      await tester.tap(find.byKey(const Key('confirm_booking_button')));
       await tester.pumpAndSettle();
 
       expect(find.text('Booking Confirmed'), findsOneWidget);

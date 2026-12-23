@@ -11,6 +11,7 @@ class CreateBookingParams extends Equatable {
     required this.phone,
     required this.numberOfSeats,
     this.maxAvailableSeats,
+    this.idempotencyKey,
   });
 
   final String tripId;
@@ -18,6 +19,7 @@ class CreateBookingParams extends Equatable {
   final String phone;
   final int numberOfSeats;
   final int? maxAvailableSeats;
+  final String? idempotencyKey;
 
   @override
   List<Object?> get props => [
@@ -26,6 +28,7 @@ class CreateBookingParams extends Equatable {
         phone,
         numberOfSeats,
         maxAvailableSeats,
+        idempotencyKey,
       ];
 }
 
@@ -74,6 +77,7 @@ class CreateBooking {
       pilgrimName: trimmedName,
       phone: params.phone.trim(),
       numberOfSeats: params.numberOfSeats,
+      idempotencyKey: params.idempotencyKey,
     );
   }
 }

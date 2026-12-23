@@ -14,6 +14,7 @@ final class SubmitBooking extends BookingFormEvent {
     required this.phone,
     required this.numberOfSeats,
     required this.maxAvailableSeats,
+    this.idempotencyKey,
   });
 
   final String tripId;
@@ -21,6 +22,7 @@ final class SubmitBooking extends BookingFormEvent {
   final String phone;
   final int numberOfSeats;
   final int maxAvailableSeats;
+  final String? idempotencyKey;
 
   @override
   List<Object?> get props => [
@@ -29,5 +31,6 @@ final class SubmitBooking extends BookingFormEvent {
         phone,
         numberOfSeats,
         maxAvailableSeats,
+        idempotencyKey,
       ];
 }

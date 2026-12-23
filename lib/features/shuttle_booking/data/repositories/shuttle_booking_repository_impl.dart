@@ -45,6 +45,7 @@ class ShuttleBookingRepositoryImpl implements ShuttleBookingRepository {
     required String pilgrimName,
     required String phone,
     required int numberOfSeats,
+    String? idempotencyKey,
   }) =>
       _guard(
         () => _remoteDataSource.createBooking(
@@ -52,6 +53,7 @@ class ShuttleBookingRepositoryImpl implements ShuttleBookingRepository {
           pilgrimName: pilgrimName,
           phone: phone,
           numberOfSeats: numberOfSeats,
+          idempotencyKey: idempotencyKey,
         ),
       );
 

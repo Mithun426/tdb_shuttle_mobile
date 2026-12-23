@@ -9,6 +9,7 @@ class AppConfig {
     this.mockMinDelayMs = 200,
     this.mockMaxDelayMs = 1500,
     this.mockFailureRate = 0.20,
+    this.mockPostCommitFailureRate = 0.0,
   });
 
   final bool useMockApi;
@@ -16,4 +17,5 @@ class AppConfig {
   final int mockMinDelayMs;
   final int mockMaxDelayMs;
   final double mockFailureRate;
+  final double mockPostCommitFailureRate;
 }

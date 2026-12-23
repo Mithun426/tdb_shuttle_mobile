@@ -17,6 +17,7 @@ abstract interface class ShuttleBookingRepository {
     required String pilgrimName,
     required String phone,
     required int numberOfSeats,
+    String? idempotencyKey,
   });
 
   Future<Result<List<Booking>>> getBookings(String phone);
