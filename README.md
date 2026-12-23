@@ -1,20 +1,30 @@
 # tdb_shuttle_mobile
 
-A new Flutter project.
+TDB shuttle booking mobile app.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+Prerequisites: Flutter SDK 3.13 or newer.
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Test
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```sh
+flutter analyze
+flutter test
+```
+
+## Pull requests
+
+- [P1 - Trip List and Booking Form](https://github.com/Mithun426/tdb_shuttle_mobile/pull/1)
+- [P2 - Deep Links and State Restoration](https://github.com/Mithun426/tdb_shuttle_mobile/pull/2)
+- [P3 - Safe Submit](https://github.com/Mithun426/tdb_shuttle_mobile/pull/3)
+- [P4 - My Bookings and Cancellation](https://github.com/Mithun426/tdb_shuttle_mobile/pull/4)
+- [P5 - Accessibility and Malayalam](https://github.com/Mithun426/tdb_shuttle_mobile/pull/5)
 
 ## Testing trip deep links
 
