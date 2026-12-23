@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "appTitle": "TDB Shuttle Booking",
+  "shuttleTrips": "Shuttle Trips",
+  "route": "Route",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "seatsRemaining": "{count} seats remaining",
+  "full": "Full",
+  "departed": "Departed",
+  "bookShuttleSeats": "Book Shuttle Seats",
+  "pilgrimName": "Pilgrim Name",
+  "phoneNumber": "Phone Number",
+  "numberOfSeats": "Number of Seats",
+  "confirmBooking": "Confirm Booking",
+  "bookingSuccess": "Booking successful",
+  "bookingError": "Booking failed",
+  "language": "Language",
+  "english": "English",
+  "malayalam": "Malayalam",
+  "noTrips": "No trips available for this date.",
+  "retry": "Retry"
+}

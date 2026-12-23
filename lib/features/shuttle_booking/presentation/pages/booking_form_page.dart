@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart';
+import 'package:tdb_shuttle_mobile/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tdb_shuttle_mobile/core/di/injection_container.dart';
@@ -10,11 +12,7 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/bo
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/booking_form/booking_form_state.dart';
 
 class BookingFormPage extends StatelessWidget {
-  const BookingFormPage({
-    super.key,
-    required this.tripId,
-    this.trip,
-  });
+  const BookingFormPage({super.key, required this.tripId, this.trip});
 
   final String tripId;
   final Trip? trip;
@@ -29,10 +27,7 @@ class BookingFormPage extends StatelessWidget {
 }
 
 class _BookingFormView extends StatefulWidget {
-  const _BookingFormView({
-    required this.tripId,
-    this.trip,
-  });
+  const _BookingFormView({required this.tripId, this.trip});
 
   final String tripId;
   final Trip? trip;
@@ -70,23 +65,24 @@ class _BookingFormViewState extends State<_BookingFormView> {
 
     final seats = int.parse(_seatsController.text.trim());
     context.read<BookingFormBloc>().add(
-          SubmitBooking(
-            tripId: trip.id,
-            pilgrimName: _nameController.text.trim(),
-            phone: _phoneController.text.trim(),
-            numberOfSeats: seats,
-            maxAvailableSeats: trip.availableSeats,
-            idempotencyKey: _idempotencyKey,
-          ),
-        );
+      SubmitBooking(
+        tripId: trip.id,
+        pilgrimName: _nameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        numberOfSeats: seats,
+        maxAvailableSeats: trip.availableSeats,
+        idempotencyKey: _idempotencyKey,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final trip = widget.trip;
     if (trip == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Book Seats')),
+        appBar: AppBar(title: Text(l10n.bookShuttleSeats)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -110,22 +106,30 @@ class _BookingFormViewState extends State<_BookingFormView> {
     final isBookable = trip.canBook(now);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Book Shuttle Seats')),
+      appBar: AppBar(title: Text(l10n.bookShuttleSeats)),
       body: BlocConsumer<BookingFormBloc, BookingFormState>(
         listener: (context, state) {
           if (state.status == BookingFormStatus.success &&
               state.confirmedBooking != null) {
+            SemanticsService.sendAnnouncement(
+              View.of(context),
+              AppLocalizations.of(context)!.bookingSuccess,
+              TextDirection.ltr,
+            );
             context.pushReplacementNamed(
               AppRoutes.bookingConfirmationName,
               extra: state.confirmedBooking,
             );
           } else if (state.status == BookingFormStatus.failure &&
               state.errorMessage != null) {
+            SemanticsService.sendAnnouncement(
+              View.of(context),
+              '${AppLocalizations.of(context)!.bookingError}: ${state.errorMessage}',
+              TextDirection.ltr,
+            );
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
-              ..showSnackBar(
-                SnackBar(content: Text(state.errorMessage!)),
-              );
+              ..showSnackBar(SnackBar(content: Text(state.errorMessage!)));
           }
         },
         builder: (context, state) {
@@ -146,9 +150,7 @@ class _BookingFormViewState extends State<_BookingFormView> {
                         children: [
                           Text(
                             trip.routeName,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(height: 6),
@@ -190,13 +192,13 @@ class _BookingFormViewState extends State<_BookingFormView> {
                   TextFormField(
                     key: const Key('pilgrim_name_field'),
                     controller: _nameController,
+                    decoration: InputDecoration(
+                      labelText: l10n.pilgrimName,
+                      prefixIcon: const Icon(Icons.person_outline),
+                    ),
+                    autofocus: true,
                     enabled: !isSubmitting && isBookable,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Pilgrim Name',
-                      hintText: 'Enter full name',
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Please enter pilgrim name.';
@@ -208,17 +210,18 @@ class _BookingFormViewState extends State<_BookingFormView> {
                   TextFormField(
                     key: const Key('pilgrim_phone_field'),
                     controller: _phoneController,
+                    decoration: InputDecoration(
+                      labelText: l10n.phoneNumber,
+                      prefixIcon: const Icon(Icons.phone_outlined),
+                    ),
                     enabled: !isSubmitting && isBookable,
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone Number',
-                      hintText: 'e.g. 9876543210',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                    ),
                     validator: (value) {
-                      final digits =
-                          (value ?? '').replaceAll(RegExp(r'\D'), '');
+                      final digits = (value ?? '').replaceAll(
+                        RegExp(r'\D'),
+                        '',
+                      );
                       if (digits.length < 7) {
                         return 'Enter a valid phone number (at least 7 digits).';
                       }
@@ -229,14 +232,13 @@ class _BookingFormViewState extends State<_BookingFormView> {
                   TextFormField(
                     key: const Key('seat_count_field'),
                     controller: _seatsController,
+                    decoration: InputDecoration(
+                      labelText: l10n.numberOfSeats,
+                      prefixIcon: const Icon(Icons.event_seat_outlined),
+                    ),
                     enabled: !isSubmitting && isBookable,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: 'Number of Seats',
-                      helperText: 'Max ${trip.availableSeats} seats available',
-                      prefixIcon: const Icon(Icons.event_seat_outlined),
-                    ),
                     validator: (value) {
                       final count = int.tryParse((value ?? '').trim());
                       if (count == null || count < 1) {
@@ -251,6 +253,9 @@ class _BookingFormViewState extends State<_BookingFormView> {
                   const SizedBox(height: 24),
                   FilledButton(
                     key: const Key('confirm_booking_button'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
                     onPressed: (isSubmitting || !isBookable)
                         ? null
                         : () => _submit(trip),
@@ -260,7 +265,7 @@ class _BookingFormViewState extends State<_BookingFormView> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Text('Confirm Booking'),
+                        : Text(l10n.confirmBooking),
                   ),
                 ],
               ),

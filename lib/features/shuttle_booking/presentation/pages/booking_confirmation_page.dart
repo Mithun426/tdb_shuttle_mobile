@@ -49,6 +49,7 @@ class BookingConfirmationPage extends StatelessWidget {
                   Text(
                     'Seat(s) Reserved!',
                     textAlign: TextAlign.center,
+                    semanticsLabel: 'Seat(s) Reserved! Booking successful.',
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
