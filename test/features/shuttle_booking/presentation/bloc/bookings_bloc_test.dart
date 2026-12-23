@@ -55,7 +55,7 @@ void main() {
     blocTest<BookingsBloc, BookingsState>(
       'emits [BookingsLoading, BookingsLoaded] on LoadBookings',
       build: () {
-        when(() => mockGetBookings()).thenAnswer(
+        when(() => mockGetBookings('9876543210')).thenAnswer(
           (_) async => Success([confirmedBooking]),
         );
         return BookingsBloc(
@@ -63,7 +63,7 @@ void main() {
           cancelBooking: mockCancelBooking,
         );
       },
-      act: (bloc) => bloc.add(const LoadBookings()),
+      act: (bloc) => bloc.add(const LoadBookings('9876543210')),
       expect: () => [
         const BookingsLoading(),
         BookingsLoaded([confirmedBooking]),
@@ -77,7 +77,7 @@ void main() {
         when(() => mockCancelBooking('BK-1001')).thenAnswer(
           (_) async => Success(cancelledBooking),
         );
-        when(() => mockGetBookings()).thenAnswer(
+        when(() => mockGetBookings('9876543210')).thenAnswer(
           (_) async => Success([cancelledBooking]),
         );
         return BookingsBloc(
@@ -85,7 +85,12 @@ void main() {
           cancelBooking: mockCancelBooking,
         );
       },
-      act: (bloc) => bloc.add(const CancelBookingRequested('BK-1001')),
+      act: (bloc) => bloc.add(
+        const CancelBookingRequested(
+          bookingId: 'BK-1001',
+          phone: '9876543210',
+        ),
+      ),
       expect: () => [
         BookingsLoaded(
           [confirmedBooking],
@@ -107,7 +112,12 @@ void main() {
           cancelBooking: mockCancelBooking,
         );
       },
-      act: (bloc) => bloc.add(const CancelBookingRequested('BK-1001')),
+      act: (bloc) => bloc.add(
+        const CancelBookingRequested(
+          bookingId: 'BK-1001',
+          phone: '9876543210',
+        ),
+      ),
       expect: () => [
         BookingsLoaded(
           [confirmedBooking],

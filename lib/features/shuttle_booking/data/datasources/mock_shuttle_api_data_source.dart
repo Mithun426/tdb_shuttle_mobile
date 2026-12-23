@@ -3,9 +3,11 @@ import 'package:tdb_shuttle_mobile/api/shuttle_api_models.dart';
 import 'package:tdb_shuttle_mobile/core/error/exceptions.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/shuttle_remote_data_source.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/booking_model.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/seat_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/shuttle_route_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/trip_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/seat.dart';
 
 /// Adapts [MockShuttleApi] to the Clean Architecture [ShuttleRemoteDataSource]
 /// contract so the app can swap between mock and real APIs seamlessly.
@@ -126,6 +128,90 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
       throw ServerException(e.message);
     } on MockApiBusinessException catch (e) {
       throw NotFoundException(e.message);
+    }
+  }
+
+  @override
+  Future<List<SeatModel>> getSeatsForRoute(String routeId) async {
+    try {
+      if (!_routeCache.containsKey(routeId)) {
+        await getShuttleRoutes();
+      }
+      final now = DateTime.now();
+      final trips = await _api.getTrips(routeId, now);
+      final trip = trips
+          .where((candidate) =>
+              !candidate.hasDeparted(now) && candidate.availableSeats > 0)
+          .firstOrNull;
+      if (trip == null) {
+        throw const NotFoundException('No bookable trip found for this route.');
+      }
+
+      const labels = [
+        '1A', '1B', '1C', '1D',
+        '2A', '2B', '2C', '2D',
+        '3A', '3B', '3C', '3D',
+        '4A', '4B', '4C', '4D',
+        '5A', '5B', '5C', '5D',
+      ];
+      return [
+        for (var index = 0; index < labels.length; index++)
+          SeatModel(
+            id: '${trip.id}-${labels[index]}',
+            seatNumber: labels[index],
+            row: index ~/ 4 + 1,
+            column: index % 4,
+            status: trip.bookedSeatNumbers.contains(labels[index])
+                ? SeatStatus.booked
+                : SeatStatus.available,
+            type: index % 4 == 0 || index % 4 == 3
+                ? SeatType.window
+                : SeatType.aisle,
+          ),
+      ];
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    } on MockApiBusinessException catch (e) {
+      throw NotFoundException(e.message);
+    }
+  }
+
+  @override
+  Future<BookingModel> bookSeats({
+    required String routeId,
+    required List<String> seatNumbers,
+    required String passengerName,
+  }) async {
+    try {
+      if (!_routeCache.containsKey(routeId)) {
+        await getShuttleRoutes();
+      }
+      final now = DateTime.now();
+      final trips = await _api.getTrips(routeId, now);
+      final trip = trips
+          .where((candidate) =>
+              !candidate.hasDeparted(now) &&
+              candidate.availableSeats >= seatNumbers.length)
+          .firstOrNull;
+      if (trip == null) {
+        throw const SeatUnavailableException(
+          'No suitable trip has enough available seats.',
+        );
+      }
+      final booking = await _api.createBooking(
+        CreateBookingRequest(
+          tripId: trip.id,
+          pilgrimName: passengerName,
+          phone: '0000000',
+          numberOfSeats: seatNumbers.length,
+          seatNumbers: seatNumbers,
+        ),
+      );
+      return _mapBooking(booking, _routeCache[booking.routeId]);
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    } on MockApiBusinessException catch (e) {
+      throw SeatUnavailableException(e.message);
     }
   }
 

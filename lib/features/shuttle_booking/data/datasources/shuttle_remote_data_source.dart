@@ -1,4 +1,5 @@
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/booking_model.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/seat_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/shuttle_route_model.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/trip_model.dart';
 
@@ -24,4 +25,12 @@ abstract interface class ShuttleRemoteDataSource {
   Future<List<BookingModel>> getBookings(String phone);
 
   Future<BookingModel> cancelBooking(String bookingId);
+
+  Future<List<SeatModel>> getSeatsForRoute(String routeId);
+
+  Future<BookingModel> bookSeats({
+    required String routeId,
+    required List<String> seatNumbers,
+    required String passengerName,
+  });
 }

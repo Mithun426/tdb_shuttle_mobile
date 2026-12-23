@@ -15,3 +15,25 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Testing trip deep links
+
+Install/run the app on the target device or simulator, then open:
+
+`tdbshuttle://trips?route=NLK-PMB&date=2026-12-27`
+
+Android emulator/device:
+
+```sh
+adb shell am start -a android.intent.action.VIEW -d "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
+```
+
+iOS simulator:
+
+```sh
+xcrun simctl openurl booted "tdbshuttle://trips?route=NLK-PMB&date=2026-12-27"
+```
+
+Supported route codes are `NLK-PMB`, `PMB-NLK`, and `ERU-PMB`. The date must use
+`YYYY-MM-DD`; an omitted or invalid parameter falls back to the saved/default
+selection.

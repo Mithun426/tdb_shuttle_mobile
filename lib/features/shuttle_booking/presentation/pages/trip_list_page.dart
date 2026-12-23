@@ -1,20 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:tdb_shuttle_mobile/core/di/injection_container.dart';
 import 'package:tdb_shuttle_mobile/core/router/app_routes.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/trip.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_shuttle_routes.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/usecases/get_trips.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_bloc.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_event.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/bloc/trip_list/trip_list_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TripListPage extends StatelessWidget {
-  const TripListPage({super.key});
+  const TripListPage({super.key, this.initialRouteId, this.initialDate});
+
+  final String? initialRouteId;
+  final DateTime? initialDate;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<TripListBloc>()..add(const LoadInitialTrips()),
+      create: (_) => TripListBloc(
+        getShuttleRoutes: sl<GetShuttleRoutes>(),
+        getTrips: sl<GetTrips>(),
+        preferences: sl<SharedPreferences>(),
+        initialRouteId: initialRouteId,
+        initialDate: initialDate,
+      )..add(const LoadInitialTrips()),
       child: const _TripListView(),
     );
   }
@@ -44,100 +57,113 @@ class _TripListView extends StatelessWidget {
     final today = DateTime(now.year, now.month, now.day);
     final dates = List.generate(7, (i) => today.add(Duration(days: i)));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Shuttle Trips'),
-        actions: [
-          IconButton(
-            tooltip: 'My Bookings',
-            icon: const Icon(Icons.confirmation_number_outlined),
-            onPressed: () => context.pushNamed(AppRoutes.myBookingsName),
-          ),
-        ],
-      ),
-      body: BlocBuilder<TripListBloc, TripListState>(
-        builder: (context, state) {
-          if (state.status == TripListStatus.initial ||
-              state.status == TripListStatus.loadingRoutes) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    final bloc = context.read<TripListBloc>();
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (bloc.canRestoreSelection) {
+          bloc.add(const RestorePreviousSelection());
+        } else {
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Shuttle Trips'),
+          actions: [
+            IconButton(
+              tooltip: 'My Bookings',
+              icon: const Icon(Icons.confirmation_number_outlined),
+              onPressed: () => context.pushNamed(AppRoutes.myBookingsName),
+            ),
+          ],
+        ),
+        body: BlocBuilder<TripListBloc, TripListState>(
+          builder: (context, state) {
+            if (state.status == TripListStatus.initial ||
+                state.status == TripListStatus.loadingRoutes) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (state.status == TripListStatus.routesError) {
-            return _ErrorView(
-              message: state.errorMessage ?? 'Failed to load routes.',
-              onRetry: () =>
-                  context.read<TripListBloc>().add(const LoadInitialTrips()),
-            );
-          }
+            if (state.status == TripListStatus.routesError) {
+              return _ErrorView(
+                message: state.errorMessage ?? 'Failed to load routes.',
+                onRetry: () =>
+                    context.read<TripListBloc>().add(const LoadInitialTrips()),
+              );
+            }
 
-          if (state.routes.isEmpty) {
-            return const Center(child: Text('No shuttle routes available.'));
-          }
+            if (state.routes.isEmpty) {
+              return const Center(child: Text('No shuttle routes available.'));
+            }
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Route selector
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: DropdownButtonFormField<String>(
-                  initialValue: state.selectedRouteId,
-                  decoration: const InputDecoration(
-                    labelText: 'Route',
-                    prefixIcon: Icon(Icons.route_outlined),
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Route selector
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: DropdownButtonFormField<String>(
+                    initialValue: state.selectedRouteId,
+                    decoration: const InputDecoration(
+                      labelText: 'Route',
+                      prefixIcon: Icon(Icons.route_outlined),
+                    ),
+                    items: state.routes
+                        .map(
+                          (r) => DropdownMenuItem<String>(
+                            value: r.id,
+                            child: Text(
+                              '${r.name} (₹${r.pricePerSeat.toStringAsFixed(0)})',
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged: (routeId) {
+                      if (routeId != null) {
+                        context.read<TripListBloc>().add(SelectRoute(routeId));
+                      }
+                    },
                   ),
-                  items: state.routes
-                      .map(
-                        (r) => DropdownMenuItem<String>(
-                          value: r.id,
-                          child: Text('${r.name} (₹${r.pricePerSeat.toStringAsFixed(0)})'),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (routeId) {
-                    if (routeId != null) {
-                      context.read<TripListBloc>().add(SelectRoute(routeId));
-                    }
-                  },
                 ),
-              ),
-              // Date selector
-              SizedBox(
-                height: 48,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: dates.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final date = dates[index];
-                    final isSelected =
-                        state.selectedDate.year == date.year &&
-                        state.selectedDate.month == date.month &&
-                        state.selectedDate.day == date.day;
-                    return ChoiceChip(
-                      label: Text(_formatDateLabel(date, today)),
-                      selected: isSelected,
-                      onSelected: (_) =>
-                          context.read<TripListBloc>().add(SelectDate(date)),
-                    );
-                  },
+                // Date selector
+                SizedBox(
+                  height: 48,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    scrollDirection: Axis.horizontal,
+                    itemCount: dates.length,
+                    separatorBuilder: (_, __) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final date = dates[index];
+                      final isSelected =
+                          state.selectedDate.year == date.year &&
+                          state.selectedDate.month == date.month &&
+                          state.selectedDate.day == date.day;
+                      return ChoiceChip(
+                        label: Text(_formatDateLabel(date, today)),
+                        selected: isSelected,
+                        onSelected: (_) =>
+                            context.read<TripListBloc>().add(SelectDate(date)),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              // Trips list
-              Expanded(
-                child: switch (state.status) {
-                  TripListStatus.loadingTrips => const Center(
+                const SizedBox(height: 8),
+                // Trips list
+                Expanded(
+                  child: switch (state.status) {
+                    TripListStatus.loadingTrips => const Center(
                       child: CircularProgressIndicator(),
                     ),
-                  TripListStatus.tripsError => _ErrorView(
+                    TripListStatus.tripsError => _ErrorView(
                       message: state.errorMessage ?? 'Failed to load trips.',
-                      onRetry: () => context
-                          .read<TripListBloc>()
-                          .add(const RefreshTrips()),
+                      onRetry: () => context.read<TripListBloc>().add(
+                        const RefreshTrips(),
+                      ),
                     ),
-                  _ => RefreshIndicator(
+                    _ => RefreshIndicator(
                       onRefresh: () async {
                         final bloc = context.read<TripListBloc>();
                         final next = bloc.stream.firstWhere(
@@ -173,20 +199,21 @@ class _TripListView extends StatelessWidget {
                                       extra: trip,
                                     );
                                     if (context.mounted) {
-                                      context
-                                          .read<TripListBloc>()
-                                          .add(const RefreshTrips());
+                                      context.read<TripListBloc>().add(
+                                        const RefreshTrips(),
+                                      );
                                     }
                                   },
                                 );
                               },
                             ),
                     ),
-                },
-              ),
-            ],
-          );
-        },
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -292,10 +319,7 @@ class _TripCard extends StatelessWidget {
 }
 
 class _ErrorView extends StatelessWidget {
-  const _ErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _ErrorView({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -312,10 +336,7 @@ class _ErrorView extends StatelessWidget {
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: onRetry,
-              child: const Text('Retry'),
-            ),
+            FilledButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       ),
