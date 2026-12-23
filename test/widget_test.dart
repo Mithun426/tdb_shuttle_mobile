@@ -11,7 +11,9 @@ void main() {
     await initDependencies(
       config: const AppConfig(
         useMockApi: true,
-        mockNetworkDelay: Duration.zero,
+        mockMinDelayMs: 0,
+        mockMaxDelayMs: 0,
+        mockFailureRate: 0.0,
       ),
     );
   });
@@ -29,10 +31,10 @@ void main() {
 
       // 1. RoutesPage displays seeded mock schedules
       expect(find.text('Shuttle Schedules'), findsOneWidget);
-      expect(find.text('SH-101'), findsOneWidget);
+      expect(find.text('Nilakkal'), findsWidgets);
 
       // 2. Tap first route card to navigate via GoRouter to SeatSelectionPage
-      await tester.tap(find.text('SH-101'));
+      await tester.tap(find.text('KSRTC-103'));
       await tester.pumpAndSettle();
 
       expect(find.text('Driver'), findsOneWidget);

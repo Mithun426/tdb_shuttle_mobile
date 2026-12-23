@@ -1,3 +1,5 @@
+import 'package:tdb_shuttle_mobile/api/mock_shuttle_api.dart';
+import 'package:tdb_shuttle_mobile/api/shuttle_api_models.dart';
 import 'package:tdb_shuttle_mobile/core/error/exceptions.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/shuttle_remote_data_source.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/booking_model.dart';
@@ -6,98 +8,98 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/models/shuttle_
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/seat.dart';
 
-/// Stateful in-memory mock API for shuttle routes, seat maps, and bookings.
-///
-/// Simulates network latency via [networkDelay] and maintains seat/booking state
-/// across calls so the full booking & cancellation flow works end-to-end.
+/// Adapts [MockShuttleApi] to the Clean Architecture [ShuttleRemoteDataSource]
+/// contract so the app can swap between mock and real APIs seamlessly.
 class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
   MockShuttleApiDataSource({
-    this.networkDelay = const Duration(milliseconds: 350),
-  }) {
-    _seedData();
-  }
+    MockShuttleApi? api,
+    this.defaultPhone = '9876543210',
+  }) : _api = api ?? MockShuttleApi();
 
-  final Duration networkDelay;
+  final MockShuttleApi _api;
+  final String defaultPhone;
+  String? _lastUsedPhone;
 
-  late final List<ShuttleRouteModel> _routes;
-  late final Map<String, List<SeatModel>> _seatsByRoute;
-  final List<BookingModel> _bookings = [];
-  int _bookingCounter = 1000;
+  final Map<String, ApiTrip> _tripCache = {};
+  final Map<String, ApiRoute> _routeCache = {};
 
-  Future<void> _simulateLatency() async {
-    if (networkDelay > Duration.zero) {
-      await Future<void>.delayed(networkDelay);
+  @override
+  Future<List<ShuttleRouteModel>> getShuttleRoutes() async {
+    try {
+      final routes = await _api.getRoutes();
+      final now = DateTime.now();
+      final tomorrow = now.add(const Duration(days: 1));
+      final results = <ShuttleRouteModel>[];
+
+      for (final route in routes) {
+        _routeCache[route.id] = route;
+        // Fetch today's trips; fall back to tomorrow if none are upcoming today.
+        final tripsToday = await _api.getTrips(route.id, now);
+        final upcomingToday = tripsToday
+            .where((t) => !t.hasDeparted(now) && !t.isFull)
+            .toList();
+        final chosenTrip = upcomingToday.isNotEmpty
+            ? upcomingToday.first
+            : (await _api.getTrips(route.id, tomorrow))
+                .firstWhere((t) => !t.isFull);
+
+        _tripCache[route.id] = chosenTrip;
+        results.add(
+          ShuttleRouteModel(
+            id: route.id,
+            busNumber: chosenTrip.busNumber,
+            origin: route.origin,
+            destination: route.destination,
+            departureTime: chosenTrip.departureTime,
+            arrivalTime: chosenTrip.arrivalTime,
+            pricePerSeat: route.pricePerSeat,
+            totalSeats: chosenTrip.totalSeats,
+            availableSeats: chosenTrip.availableSeats,
+          ),
+        );
+      }
+
+      return results;
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    } on MockApiBusinessException catch (e) {
+      throw NotFoundException(e.message);
     }
   }
 
-  void _seedData() {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
+  @override
+  Future<List<SeatModel>> getSeatsForRoute(String routeId) async {
+    try {
+      var trip = _tripCache[routeId];
+      if (trip == null) {
+        await getShuttleRoutes();
+        trip = _tripCache[routeId];
+      }
+      if (trip == null) {
+        throw NotFoundException('Shuttle route "$routeId" not found.');
+      }
 
-    _routes = [
-      ShuttleRouteModel(
-        id: 'route-1',
-        busNumber: 'SH-101',
-        origin: 'Central Station',
-        destination: 'Tech Park Gate A',
-        departureTime: today.add(const Duration(hours: 8, minutes: 30)),
-        arrivalTime: today.add(const Duration(hours: 9, minutes: 15)),
-        pricePerSeat: 5.50,
-        totalSeats: 20,
-        availableSeats: 16,
-      ),
-      ShuttleRouteModel(
-        id: 'route-2',
-        busNumber: 'SH-204',
-        origin: 'Central Station',
-        destination: 'Airport Terminal 2',
-        departureTime: today.add(const Duration(hours: 10, minutes: 0)),
-        arrivalTime: today.add(const Duration(hours: 10, minutes: 55)),
-        pricePerSeat: 12.00,
-        totalSeats: 20,
-        availableSeats: 14,
-      ),
-      ShuttleRouteModel(
-        id: 'route-3',
-        busNumber: 'SH-309',
-        origin: 'North Campus',
-        destination: 'Downtown Hub',
-        departureTime: today.add(const Duration(hours: 13, minutes: 15)),
-        arrivalTime: today.add(const Duration(hours: 13, minutes: 50)),
-        pricePerSeat: 4.00,
-        totalSeats: 20,
-        availableSeats: 18,
-      ),
-    ];
+      // Refresh trip state from API for the trip's date.
+      final trips = await _api.getTrips(routeId, trip.departureTime);
+      final latestTrip = trips.firstWhere((t) => t.id == trip!.id);
+      _tripCache[routeId] = latestTrip;
 
-    _seatsByRoute = {
-      'route-1': _buildBusSeats(
-        routeId: 'route-1',
-        rows: 5,
-        bookedSeatNumbers: {'1A', '1B', '3C', '4D'},
-      ),
-      'route-2': _buildBusSeats(
-        routeId: 'route-2',
-        rows: 5,
-        bookedSeatNumbers: {'1A', '2B', '2C', '3A', '4B', '5D'},
-      ),
-      'route-3': _buildBusSeats(
-        routeId: 'route-3',
-        rows: 5,
-        bookedSeatNumbers: {'2D', '5A'},
-      ),
-    };
+      return _buildSeatModels(routeId, latestTrip.bookedSeatNumbers);
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    } on MockApiBusinessException catch (e) {
+      throw NotFoundException(e.message);
+    }
   }
 
-  List<SeatModel> _buildBusSeats({
-    required String routeId,
-    required int rows,
-    required Set<String> bookedSeatNumbers,
-  }) {
+  List<SeatModel> _buildSeatModels(
+    String routeId,
+    Set<String> bookedSeatNumbers,
+  ) {
     const columnLabels = ['A', 'B', 'C', 'D'];
     final seats = <SeatModel>[];
 
-    for (var row = 1; row <= rows; row++) {
+    for (var row = 1; row <= 5; row++) {
       for (var col = 0; col < columnLabels.length; col++) {
         final seatNumber = '$row${columnLabels[col]}';
         final isBooked = bookedSeatNumbers.contains(seatNumber);
@@ -121,119 +123,88 @@ class MockShuttleApiDataSource implements ShuttleRemoteDataSource {
   }
 
   @override
-  Future<List<ShuttleRouteModel>> getShuttleRoutes() async {
-    await _simulateLatency();
-    return List<ShuttleRouteModel>.unmodifiable(_routes);
-  }
-
-  @override
-  Future<List<SeatModel>> getSeatsForRoute(String routeId) async {
-    await _simulateLatency();
-    final seats = _seatsByRoute[routeId];
-    if (seats == null) {
-      throw NotFoundException('Shuttle route "$routeId" not found.');
-    }
-    return List<SeatModel>.unmodifiable(seats);
-  }
-
-  @override
   Future<BookingModel> bookSeats({
     required String routeId,
     required List<String> seatNumbers,
     required String passengerName,
   }) async {
-    await _simulateLatency();
-
-    final routeIndex = _routes.indexWhere((r) => r.id == routeId);
-    if (routeIndex == -1) {
-      throw NotFoundException('Shuttle route "$routeId" not found.');
-    }
-
-    final seats = _seatsByRoute[routeId]!;
-    final requestedSet = seatNumbers.toSet();
-
-    for (final seatNum in requestedSet) {
-      final seatIndex = seats.indexWhere((s) => s.seatNumber == seatNum);
-      if (seatIndex == -1) {
-        throw NotFoundException('Seat "$seatNum" does not exist on $routeId.');
+    try {
+      final trip = _tripCache[routeId];
+      if (trip == null) {
+        throw NotFoundException('Shuttle route "$routeId" not found.');
       }
-      if (!seats[seatIndex].isAvailable) {
-        throw SeatUnavailableException(
-          'Seat "$seatNum" is already booked.',
-        );
+
+      final phone = _lastUsedPhone ?? defaultPhone;
+      _lastUsedPhone = phone;
+
+      final apiBooking = await _api.createBooking(
+        CreateBookingRequest(
+          tripId: trip.id,
+          pilgrimName: passengerName,
+          phone: phone,
+          numberOfSeats: seatNumbers.length,
+          seatNumbers: seatNumbers,
+        ),
+      );
+
+      final route = _routeCache[routeId];
+      return _mapBooking(apiBooking, route);
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    } on MockApiBusinessException catch (e) {
+      if (e.message.contains('already booked') ||
+          e.message.contains('seats left')) {
+        throw SeatUnavailableException(e.message);
       }
+      throw ServerException(e.message);
     }
-
-    for (var i = 0; i < seats.length; i++) {
-      if (requestedSet.contains(seats[i].seatNumber)) {
-        seats[i] = seats[i].copyWith(status: SeatStatus.booked);
-      }
-    }
-
-    final route = _routes[routeIndex];
-    _routes[routeIndex] = route.copyWith(
-      availableSeats: route.availableSeats - requestedSet.length,
-    );
-
-    _bookingCounter++;
-    final booking = BookingModel(
-      id: 'BK-$_bookingCounter',
-      routeId: route.id,
-      busNumber: route.busNumber,
-      origin: route.origin,
-      destination: route.destination,
-      departureTime: route.departureTime,
-      seatNumbers: List<String>.unmodifiable(seatNumbers),
-      passengerName: passengerName,
-      totalPrice: route.pricePerSeat * seatNumbers.length,
-      status: BookingStatus.confirmed,
-      createdAt: DateTime.now(),
-    );
-
-    _bookings.insert(0, booking);
-    return booking;
   }
 
   @override
   Future<List<BookingModel>> getBookings() async {
-    await _simulateLatency();
-    return List<BookingModel>.unmodifiable(_bookings);
+    try {
+      final phone = _lastUsedPhone ?? defaultPhone;
+      final apiBookings = await _api.getBookings(phone);
+      return apiBookings
+          .map((b) => _mapBooking(b, _routeCache[b.routeId]))
+          .toList(growable: false);
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    }
   }
 
   @override
   Future<BookingModel> cancelBooking(String bookingId) async {
-    await _simulateLatency();
-
-    final bookingIndex = _bookings.indexWhere((b) => b.id == bookingId);
-    if (bookingIndex == -1) {
-      throw NotFoundException('Booking "$bookingId" not found.');
+    try {
+      final apiBooking = await _api.cancelBooking(bookingId);
+      return _mapBooking(apiBooking, _routeCache[apiBooking.routeId]);
+    } on MockNetworkException catch (e) {
+      throw ServerException(e.message);
+    } on MockApiBusinessException catch (e) {
+      throw NotFoundException(e.message);
     }
+  }
 
-    final booking = _bookings[bookingIndex];
-    if (booking.status == BookingStatus.cancelled) {
-      return booking;
-    }
+  BookingModel _mapBooking(ApiBooking b, ApiRoute? route) {
+    final parts = b.routeName.split(' - ');
+    final origin = route?.origin ?? (parts.isNotEmpty ? parts.first : '');
+    final destination =
+        route?.destination ?? (parts.length > 1 ? parts.last : '');
 
-    final seats = _seatsByRoute[booking.routeId];
-    if (seats != null) {
-      final bookedSet = booking.seatNumbers.toSet();
-      for (var i = 0; i < seats.length; i++) {
-        if (bookedSet.contains(seats[i].seatNumber)) {
-          seats[i] = seats[i].copyWith(status: SeatStatus.available);
-        }
-      }
-    }
-
-    final routeIndex = _routes.indexWhere((r) => r.id == booking.routeId);
-    if (routeIndex != -1) {
-      final route = _routes[routeIndex];
-      _routes[routeIndex] = route.copyWith(
-        availableSeats: route.availableSeats + booking.seatNumbers.length,
-      );
-    }
-
-    final updated = booking.copyWith(status: BookingStatus.cancelled);
-    _bookings[bookingIndex] = updated;
-    return updated;
+    return BookingModel(
+      id: b.id,
+      routeId: b.routeId,
+      busNumber: b.busNumber,
+      origin: origin,
+      destination: destination,
+      departureTime: b.departureTime,
+      seatNumbers: b.seatNumbers,
+      passengerName: b.pilgrimName,
+      totalPrice: b.totalPrice,
+      status: b.status == ApiBookingStatus.cancelled
+          ? BookingStatus.cancelled
+          : BookingStatus.confirmed,
+      createdAt: b.createdAt,
+    );
   }
 }

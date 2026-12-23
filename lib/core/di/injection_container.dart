@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:tdb_shuttle_mobile/api/mock_shuttle_api.dart';
 import 'package:tdb_shuttle_mobile/core/config/app_config.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/mock_shuttle_api_data_source.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/real_shuttle_api_data_source.dart';
@@ -25,7 +26,13 @@ Future<void> initDependencies({
   // Data Sources (Mock vs Real API switch)
   sl.registerLazySingleton<ShuttleRemoteDataSource>(() {
     if (config.useMockApi) {
-      return MockShuttleApiDataSource(networkDelay: config.mockNetworkDelay);
+      return MockShuttleApiDataSource(
+        api: MockShuttleApi(
+          failureRate: config.mockFailureRate,
+          minDelayMs: config.mockMinDelayMs,
+          maxDelayMs: config.mockMaxDelayMs,
+        ),
+      );
     }
     return RealShuttleApiDataSource(baseUrl: config.apiBaseUrl);
   });
