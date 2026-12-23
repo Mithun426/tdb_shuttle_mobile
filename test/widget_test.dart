@@ -1,30 +1,68 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:tdb_shuttle_mobile/core/config/app_config.dart';
+import 'package:tdb_shuttle_mobile/core/di/injection_container.dart';
+import 'package:tdb_shuttle_mobile/core/router/app_router.dart';
 import 'package:tdb_shuttle_mobile/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  setUp(() async {
+    await sl.reset();
+    await initDependencies(
+      config: const AppConfig(
+        useMockApi: true,
+        mockNetworkDelay: Duration.zero,
+      ),
+    );
   });
+
+  tearDown(() async {
+    await sl.reset();
+  });
+
+  testWidgets(
+    'Navigates through shuttle schedules, seat selection, confirmation, and my bookings',
+    (WidgetTester tester) async {
+      final router = AppRouter.createRouter();
+      await tester.pumpWidget(ShuttleBookingApp(router: router));
+      await tester.pumpAndSettle();
+
+      // 1. RoutesPage displays seeded mock schedules
+      expect(find.text('Shuttle Schedules'), findsOneWidget);
+      expect(find.text('SH-101'), findsOneWidget);
+
+      // 2. Tap first route card to navigate via GoRouter to SeatSelectionPage
+      await tester.tap(find.text('SH-101'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Driver'), findsOneWidget);
+      expect(find.text('2A'), findsOneWidget);
+
+      // 3. Select seat 2A, enter passenger name, and confirm booking
+      await tester.tap(find.text('2A'));
+      await tester.pump();
+      expect(find.text('Seats: 2A'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Jordan Taylor');
+      await tester.tap(find.text('Confirm Booking'));
+      await tester.pumpAndSettle();
+
+      // 4. Navigated to BookingConfirmationPage
+      expect(find.text('Booking Confirmed'), findsOneWidget);
+      expect(find.text('Seat(s) Reserved!'), findsOneWidget);
+      expect(find.text('Jordan Taylor'), findsOneWidget);
+
+      // 5. Navigate to MyBookingsPage and cancel the booking
+      await tester.tap(find.text('View My Bookings'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('My Bookings'), findsOneWidget);
+      expect(find.text('Cancel Booking'), findsOneWidget);
+
+      await tester.tap(find.text('Cancel Booking'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('CANCELLED'), findsOneWidget);
+    },
+  );
 }
