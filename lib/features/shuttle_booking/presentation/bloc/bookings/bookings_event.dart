@@ -8,14 +8,23 @@ sealed class BookingsEvent extends Equatable {
 }
 
 final class LoadBookings extends BookingsEvent {
-  const LoadBookings();
+  const LoadBookings(this.phone);
+
+  final String phone;
+
+  @override
+  List<Object?> get props => [phone];
 }
 
 final class CancelBookingRequested extends BookingsEvent {
-  const CancelBookingRequested(this.bookingId);
+  const CancelBookingRequested({
+    required this.bookingId,
+    required this.phone,
+  });
 
   final String bookingId;
+  final String phone;
 
   @override
-  List<Object?> get props => [bookingId];
+  List<Object?> get props => [bookingId, phone];
 }

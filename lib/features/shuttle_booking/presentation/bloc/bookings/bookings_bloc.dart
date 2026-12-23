@@ -23,7 +23,7 @@ class BookingsBloc extends Bloc<BookingsEvent, BookingsState> {
     Emitter<BookingsState> emit,
   ) async {
     emit(const BookingsLoading());
-    final result = await _getBookings();
+    final result = await _getBookings(event.phone);
     result.fold(
       onFailure: (failure) => emit(BookingsError(failure.message)),
       onSuccess: (bookings) => emit(BookingsLoaded(bookings)),
@@ -63,7 +63,7 @@ class BookingsBloc extends Bloc<BookingsEvent, BookingsState> {
         }
       },
       onSuccess: (_) async {
-        final refreshed = await _getBookings();
+        final refreshed = await _getBookings(event.phone);
         refreshed.fold(
           onFailure: (failure) {
             if (current is BookingsLoaded) {

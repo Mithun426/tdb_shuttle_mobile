@@ -7,5 +7,6 @@ class GetBookings {
 
   final ShuttleBookingRepository _repository;
 
-  Future<Result<List<Booking>>> call() => _repository.getBookings();
+  Future<Result<List<Booking>>> call(String phone) =>
+      _repository.getBookings(phone);
 }

@@ -3,8 +3,8 @@ import 'package:tdb_shuttle_mobile/core/error/failures.dart';
 import 'package:tdb_shuttle_mobile/core/utils/result.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/data/datasources/shuttle_remote_data_source.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/booking.dart';
-import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/seat.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/shuttle_route.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/trip.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/repositories/shuttle_booking_repository.dart';
 
 class ShuttleBookingRepositoryImpl implements ShuttleBookingRepository {
@@ -32,26 +32,31 @@ class ShuttleBookingRepositoryImpl implements ShuttleBookingRepository {
       _guard(_remoteDataSource.getShuttleRoutes);
 
   @override
-  Future<Result<List<Seat>>> getSeatsForRoute(String routeId) =>
-      _guard(() => _remoteDataSource.getSeatsForRoute(routeId));
+  Future<Result<List<Trip>>> getTrips({
+    required String routeId,
+    required DateTime date,
+  }) =>
+      _guard(() => _remoteDataSource.getTrips(routeId: routeId, date: date));
 
   @override
-  Future<Result<Booking>> bookSeats({
-    required String routeId,
-    required List<String> seatNumbers,
-    required String passengerName,
+  Future<Result<Booking>> createBooking({
+    required String tripId,
+    required String pilgrimName,
+    required String phone,
+    required int numberOfSeats,
   }) =>
       _guard(
-        () => _remoteDataSource.bookSeats(
-          routeId: routeId,
-          seatNumbers: seatNumbers,
-          passengerName: passengerName,
+        () => _remoteDataSource.createBooking(
+          tripId: tripId,
+          pilgrimName: pilgrimName,
+          phone: phone,
+          numberOfSeats: numberOfSeats,
         ),
       );
 
   @override
-  Future<Result<List<Booking>>> getBookings() =>
-      _guard(_remoteDataSource.getBookings);
+  Future<Result<List<Booking>>> getBookings(String phone) =>
+      _guard(() => _remoteDataSource.getBookings(phone));
 
   @override
   Future<Result<Booking>> cancelBooking(String bookingId) =>
