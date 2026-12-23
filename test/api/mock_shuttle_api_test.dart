@@ -194,5 +194,38 @@ void main() {
         throwsA(isA<MockApiBusinessException>()),
       );
     });
+
+    test('booking 3 seats updates 10 remaining seats to 7', () async {
+      final fixedNow = DateTime(2026, 12, 23, 11, 0);
+      final api = MockShuttleApi(
+        failureRate: 0.0,
+        minDelayMs: 0,
+        maxDelayMs: 0,
+        nowProvider: () => fixedNow,
+      );
+      final trips = await api.getTrips(
+        'route-nilakkal-pamba',
+        fixedNow.add(const Duration(days: 1)),
+      );
+      final trip = trips.singleWhere((t) => t.availableSeats == 10);
+
+      await api.createBooking(
+        CreateBookingRequest(
+          tripId: trip.id,
+          pilgrimName: 'Test User',
+          phone: '9876543210',
+          numberOfSeats: 3,
+        ),
+      );
+
+      final updatedTrips = await api.getTrips(
+        'route-nilakkal-pamba',
+        fixedNow.add(const Duration(days: 1)),
+      );
+      expect(
+        updatedTrips.singleWhere((t) => t.id == trip.id).availableSeats,
+        7,
+      );
+    });
   });
 }

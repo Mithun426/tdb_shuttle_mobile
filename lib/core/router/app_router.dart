@@ -6,7 +6,9 @@ import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/trip
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/booking_confirmation_page.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/booking_form_page.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/my_bookings_page.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/seat_selection_page.dart';
 import 'package:tdb_shuttle_mobile/features/shuttle_booking/presentation/pages/trip_list_page.dart';
+import 'package:tdb_shuttle_mobile/features/shuttle_booking/domain/entities/shuttle_route.dart';
 
 class AppRouter {
   AppRouter._();
@@ -62,6 +64,16 @@ class AppRouter {
             final booking =
                 state.extra is Booking ? state.extra! as Booking : null;
             return BookingConfirmationPage(booking: booking);
+          },
+        ),
+        GoRoute(
+          name: AppRoutes.seatSelectionName,
+          path: AppRoutes.seatSelectionPath,
+          builder: (context, state) {
+            final routeId = state.pathParameters['routeId'] ?? '';
+            final route =
+                state.extra is ShuttleRoute ? state.extra! as ShuttleRoute : null;
+            return SeatSelectionPage(routeId: routeId, route: route);
           },
         ),
         GoRoute(
