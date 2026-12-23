@@ -11,4 +11,7 @@ abstract final class AppRoutes {
 
   static const String myBookingsName = 'my-bookings';
   static const String myBookingsPath = '/bookings';
+
+  static const String seatSelectionName = 'seat-selection';
+  static const String seatSelectionPath = '/routes/:routeId/seats';
 }

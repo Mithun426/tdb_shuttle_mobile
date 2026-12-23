@@ -151,8 +151,12 @@ class MockShuttleApi {
               Duration(minutes: route.estimatedDurationMinutes),
             ),
             totalSeats: totalSeats,
-            availableSeats: 16,
-            bookedSeatNumbers: const {'1A', '1B', '3C', '4D'},
+            availableSeats: 10,
+            bookedSeatNumbers: const {
+              '1A', '1B', '1C', '1D',
+              '2A', '2B', '2C', '2D',
+              '3A', '3B',
+            },
           ),
         );
       }

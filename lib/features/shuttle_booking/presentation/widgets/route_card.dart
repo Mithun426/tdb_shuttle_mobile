@@ -11,12 +11,6 @@ class RouteCard extends StatelessWidget {
   final ShuttleRoute route;
   final VoidCallback onTap;
 
-  String _formatTime(DateTime time) {
-    final hour = time.hour.toString().padLeft(2, '0');
-    final minute = time.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -35,25 +29,17 @@ class RouteCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+                  Expanded(
                     child: Text(
-                      route.busNumber,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: colorScheme.onPrimaryContainer,
+                      route.name,
+                      style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
+                  const SizedBox(width: 12),
                   Text(
-                    '\$${route.pricePerSeat.toStringAsFixed(2)} / seat',
+                    '₹${route.pricePerSeat.toStringAsFixed(0)} / seat',
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: colorScheme.primary,
                       fontWeight: FontWeight.bold,
@@ -69,7 +55,7 @@ class RouteCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _formatTime(route.departureTime),
+                          '${route.estimatedDurationMinutes} min',
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -93,14 +79,15 @@ class RouteCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          _formatTime(route.arrivalTime),
+                          route.destination,
+                          textAlign: TextAlign.end,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          route.destination,
+                          'Destination',
                           textAlign: TextAlign.end,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: colorScheme.onSurfaceVariant,
@@ -126,7 +113,7 @@ class RouteCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        '${route.availableSeats} of ${route.totalSeats} seats left',
+                        '${route.origin} → ${route.destination}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
